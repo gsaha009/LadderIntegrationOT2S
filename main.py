@@ -141,9 +141,10 @@ def main():
     #                    default="/Users/gsaha/Work/IPHC/TrackerUpgrade/Inputs",
     #                    help="to find the Ph2ACF output dir")
     parser.add_argument("-nopreint",
-                        "--nocomparisonwithpreint",
-                        action = "store_true",
-                        default = False,
+                        #"--nocomparisonwithpreint",
+                        action = "store_false",
+                        dest="comparisonwithpreint",
+                        #default = False,
                         help="By default, always compare same modules, between pre and post int")    
     parser.add_argument('-pft',
                         '--preintfiletype',
@@ -302,7 +303,7 @@ def main():
         raise FileNotFoundError(f"MonitorPS.csv not found in {vtrxoff_path}")
 
     # check IVs
-    IVs = os.path.join(vtrxoff_path, 'IV/iv_curves')
+    IVs = os.path.join(vtrxoff_path, 'IV')
     if not os.path.isdir(IVs):
         raise FileNotFoundError(f"IV dir not found in {vtrxoff_path}")
     nIVfiles = len(os.listdir(IVs))
@@ -380,6 +381,14 @@ def main():
         vtrxoff_tfiles_dqm = glob(f'{vtrxoff_path}/{ladder_dir}/{temp_name_ext}/MonitorResults/MonitorDQM*.root')
         if len(vtrxoff_tfiles_dqm) == 0:
             raise RuntimeError(f'MonitorDQM.root not found in {vtrxoff_path}/{ladder_dir}/{temp_name_ext}/MonitorResults')
+
+        path_config = f'{analysis_path}/Configs'
+        if not os.path.isdir(path_config):
+            os.mkdir(path_config)
+        else:
+            logger.warning(f'configs dir found in {analysis_path}')
+
+
         tfiles_main = glob(f'{ladder_path}/{temp_name_ext}/Results/Run_0/Results*.root')
         if len(tfiles_main) == 0:
             raise RuntimeError(f"no Ph2ACF root file found inside {ladder_path}/{temp_name_ext}/Results")
@@ -402,70 +411,70 @@ def main():
             'output': f'{analysis_path}/Results'
         }
 
-        # prepare moduleID and filename dict
-        modID_PreIntFileDict = {}
-        PreIntFilePath = f'{ladder_path}/PreIntResults'
-        if not os.path.isdir(PreIntFilePath):
-            raise FileNotFoundError(f"{PreIntFilePath} not found !")
-        
-        for OG,modID in dataOG.items():
-            calib_file_ = ""
-            monitor_file_ = ""
-            PreIntFilePathMod_ = f'{PreIntFilePath}/{modID}'
-            if not os.path.isdir(PreIntFilePathMod_):
-                raise FileNotFoundError(f"{modID} folder is found missing in {PreIntFilePath}... Check if the PreInt ROOT files downloaded from DCA !")
-            files_ = os.listdir(PreIntFilePathMod_)
-            if len(files_) > 1:
-                calib_file_ = [file_ for file_ in files_ if file_.startswith('Results')][0]
-                monitor_file_ = [file_ for file_ in files_ if file_.startswith('MonitorDQM')][0]
-            else:
-                preint_file = files_[0]
-                if not looksLikePotatoConvertedFile(preint_file):
-                    logger.warning(f'{preint_file} does not look like a potato converted file ! this preint comparison can be made optional (tbd)')
-                calib_file_ = preint_file
-                monitor_file_ = preint_file
-            modID_PreIntFileDict[modID] = {
-                'og': 0,
-                'tfile_main': f'{PreIntFilePathMod_}/{calib_file_}',
-                'tfile_dqm': f'{PreIntFilePathMod_}/{monitor_file_}'
-            }
-            
-            
-        
-        config_dict_preInt = {
-            'maintag' : f'PreInt__Pos_{ladpos}__{ladid}',
-            'ladder'  : False,
-            'cooling' : cooltemp,
-            'n_boards': 1,
-            'opticalgroups': [0,1,2,3,4,5,6,7,8,9,10,11],
-            'files': modID_PreIntFileDict,
-            'output': f'{analysis_path}/Results'
-        }
-
-        
-        # dump these two dicts in yaml format inside analysis_path
-        # create a dir configs first
-
-        path_config = f'{analysis_path}/Configs'
-        if not os.path.isdir(path_config):
-            os.mkdir(path_config)
-        else:
-            logger.warning(f'configs dir found in {analysis_path}')
-
-        logger.info(f"Writing Pre-int config in {path_config}")
-        with open(f'{path_config}/configPreInt.yaml', 'w') as f1:
-            yaml.dump(config_dict_preInt, f1, default_flow_style=False, sort_keys=False)
         logger.info(f"Writing Post-int config in {path_config}")
         with open(f'{path_config}/configPostInt.yaml', 'w') as f2:
             yaml.dump(config_dict_postInt, f2, default_flow_style=False, sort_keys=False)
+        
+        
+        if args.comparisonwithpreint:
+            logger.info("Comparison with pre-int files are ON (default)")
+            # prepare moduleID and filename dict
+            modID_PreIntFileDict = {}
+            PreIntFilePath = f'{ladder_path}/PreIntResults'
+            if not os.path.isdir(PreIntFilePath):
+                raise FileNotFoundError(f"{PreIntFilePath} not found !")
+        
+            for OG,modID in dataOG.items():
+                calib_file_ = ""
+                monitor_file_ = ""
+                PreIntFilePathMod_ = f'{PreIntFilePath}/{modID}'
+                if not os.path.isdir(PreIntFilePathMod_):
+                    raise FileNotFoundError(f"{modID} folder is found missing in {PreIntFilePath}... Check if the PreInt ROOT files downloaded from DCA !")
+                files_ = os.listdir(PreIntFilePathMod_)
+                if len(files_) > 1:
+                    calib_file_ = [file_ for file_ in files_ if file_.startswith('Results')][0]
+                    monitor_file_ = [file_ for file_ in files_ if file_.startswith('MonitorDQM')][0]
+                else:
+                    preint_file = files_[0]
+                    if not looksLikePotatoConvertedFile(preint_file):
+                        logger.warning(f'{preint_file} does not look like a potato converted file ! this preint comparison can be made optional (tbd)')
+                    calib_file_ = preint_file
+                    monitor_file_ = preint_file
+                modID_PreIntFileDict[modID] = {
+                    'og': 0,
+                    'tfile_main': f'{PreIntFilePathMod_}/{calib_file_}',
+                    'tfile_dqm': f'{PreIntFilePathMod_}/{monitor_file_}'
+                }
+            
+            
+        
+            config_dict_preInt = {
+                'maintag' : f'PreInt__Pos_{ladpos}__{ladid}',
+                'ladder'  : False,
+                'cooling' : cooltemp,
+                'n_boards': 1,
+                'opticalgroups': [0,1,2,3,4,5,6,7,8,9,10,11],
+                'files': modID_PreIntFileDict,
+                'output': f'{analysis_path}/Results'
+            }
 
+        
+            logger.info(f"Writing Pre-int config in {path_config}")
+            with open(f'{path_config}/configPreInt.yaml', 'w') as f1:
+                yaml.dump(config_dict_preInt, f1, default_flow_style=False, sort_keys=False)
 
+        else:
+            logger.warning("Pre-int comparison is switched off : Not a good practice ! Check pre-int files, if all okay, do not mention -nopreint in cmd line .")
+                
         # Loading ROOT files 
         # Creating yaml files and later load those files to launch plotter
         logger.info("Hitting DataLoader to create Yaml files in same format from ROOT files with different format ...")
         outdir = None
         data = {}
-        for config in [f'{path_config}/configPreInt.yaml', f'{path_config}/configPostInt.yaml']:
+
+        config_yamls = [f'{path_config}/configPostInt.yaml'] if not args.comparisonwithpreint else [f'{path_config}/configPreInt.yaml', f'{path_config}/configPostInt.yaml']
+        
+        for config in config_yamls:
             
             with open(config,'r') as c:
                 config = yaml.safe_load(c)
@@ -478,7 +487,7 @@ def main():
             if not os.path.isdir(outdir):
                 os.mkdir(outdir)
             
-            outdir_tag = f"version_{dttag}" if args.tag == "" else f"version_{args.tag}"
+            outdir_tag = f"v_{dttag}" if args.tag == "" else f"v_{args.tag}"
             outdir = f"{outdir}/{outdir_tag}"
             logger.warning(f"Results dir : {outdir}")
             if os.path.isdir(outdir):
@@ -520,7 +529,7 @@ def main():
                               outdirF,
                               ladpos,
                               ladid)
-        plotobj.plotEverything()
+        plotobj.plotEverything(compare_pre_post=args.comparisonwithpreint)
         
         logger.info("Plotting done ...")
 
@@ -533,7 +542,7 @@ def main():
         if not os.path.exists(qc_config_file):
             raise FileNotFoundError(f'{qc_config_file} not found :( check the main analysis repo, should be there, dazzling like a star !')
 
-        qcobj = QualityCheck(ladder_root_file, qc_config_file, dataOG)
+        qcobj = QualityCheck(ladder_root_file, qc_config_file, dataOG, check_pre_post=args.comparisonwithpreint)
         grade_dict,prepostcomp_dict = qcobj.analyze()
         df_grade, df_prepost = qcobj.get_df(grade_dict, prepostcomp_dict)
 
@@ -542,12 +551,13 @@ def main():
         
         #from IPython import embed; embed()
         df_grade.to_csv(f'{outdirF}/TB2S_Ladder__pos_{ladpos}__{ladid}__grade.csv')
-        df_prepost.to_csv(f'{outdirF}/TB2S_Ladder__pos_{ladpos}__{ladid}__preint_postint_diff.csv')
-
         qcobj.plot_qc(data = df_grade,
                       outdir = summary_path)
-        qcobj.plot_prepost(data = df_prepost,
-                           outdir = summary_path)
+
+        if args.comparisonwithpreint:
+            df_prepost.to_csv(f'{outdirF}/TB2S_Ladder__pos_{ladpos}__{ladid}__preint_postint_diff.csv')
+            qcobj.plot_prepost(data = df_prepost,
+                               outdir = summary_path)
 
         
         logger.info(f"QC done !")

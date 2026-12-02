@@ -548,23 +548,23 @@ class DataLoader:
                             
                     main_noise_dict[module_tag].update(common_noise_dict)
 
-                    if self.testinfo.get("fit_simultaneous_common_noise") == True:
-                        common_3sigma_noise_dict = self.__prepare_noise_data(root_ptr,
-                                                                             ibrd,
-                                                                             iopt,
-                                                                             hname_mod=self.fileinfo['common_noise_3sigma_hname_module_level'],
-                                                                             hname_mod_bot=self.fileinfo['common_noise_3sigma_hname_module_level_bottom'],
-                                                                             hname_mod_top=self.fileinfo['common_noise_3sigma_hname_module_level_top'],
-                                                                             hname_hb=self.fileinfo['common_noise_3sigma_hname_hybrid_level'],
-                                                                             hname_hb_bot=self.fileinfo['common_noise_3sigma_hname_hybrid_level_bottom'],
-                                                                             hname_hb_top=self.fileinfo['common_noise_3sigma_hname_hybrid_level_top'],
-                                                                             hname_cbc=self.fileinfo['common_noise_3sigma_hname_chip_level'],
-                                                                             hname_cbc_bot=self.fileinfo['common_noise_3sigma_hname_chip_level_bottom'],
-                                                                             hname_cbc_top=self.fileinfo['common_noise_3sigma_hname_chip_level_top'],
-                                                                             cbc_level=True,
-                                                                             noise_type="common_3sigma")
-                        
-                        main_noise_dict[module_tag].update(common_3sigma_noise_dict)
+                    #if self.testinfo.get("fit_simultaneous_common_noise") == True:
+                    common_3sigma_noise_dict = self.__prepare_noise_data(root_ptr,
+                                                                         ibrd,
+                                                                         iopt,
+                                                                         hname_mod=self.fileinfo['common_noise_3sigma_hname_module_level'],
+                                                                         hname_mod_bot=self.fileinfo['common_noise_3sigma_hname_module_level_bottom'],
+                                                                         hname_mod_top=self.fileinfo['common_noise_3sigma_hname_module_level_top'],
+                                                                         hname_hb=self.fileinfo['common_noise_3sigma_hname_hybrid_level'],
+                                                                         hname_hb_bot=self.fileinfo['common_noise_3sigma_hname_hybrid_level_bottom'],
+                                                                         hname_hb_top=self.fileinfo['common_noise_3sigma_hname_hybrid_level_top'],
+                                                                         hname_cbc=self.fileinfo['common_noise_3sigma_hname_chip_level'],
+                                                                         hname_cbc_bot=self.fileinfo['common_noise_3sigma_hname_chip_level_bottom'],
+                                                                         hname_cbc_top=self.fileinfo['common_noise_3sigma_hname_chip_level_top'],
+                                                                         cbc_level=True,
+                                                                         noise_type="common_3sigma")
+                    
+                    main_noise_dict[module_tag].update(common_3sigma_noise_dict)
 
                             
                 else:
