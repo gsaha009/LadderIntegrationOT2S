@@ -934,7 +934,12 @@ def main(args):
             outfilename = f"{modID}_{fmt_start_time}_{cooltemp_sign}{abs(coolTemp)}C_{test_type}_{ph2acf_version}.root"
             logger.info(f" >>> File Name  : {outfilename}")
 
-            outfilename = f"{OUTDIR}/{outfilename}"
+            outdir_potato = f'{OUTDIR}/PotatoCompatible'
+            if not os.path.isdir(outdir_potato):
+                os.mkdir(outdir_potato)
+            
+            #outfilename = f"{OUTDIR}/{outfilename}"
+            outfilename = f"{outdir_potato}/{outfilename}"
             outfile = ROOT.TFile(outfilename, "RECREATE")
             
             det_out   = outfile.mkdir("Detector")

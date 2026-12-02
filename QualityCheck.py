@@ -69,6 +69,7 @@ class QualityCheck:
         self.dataOG = OGs
         self.qc_config_data = self.config_to_dict(qc_config = qc_config)
         self.ladder_data = self.root_to_array(ladderfile = ladderfile)
+        self.check_pre_post = kwargs.get("check_pre_post", True)
 
     def config_to_dict(self, qc_config = None):
         with open(qc_config, 'r') as f:
@@ -90,13 +91,12 @@ class QualityCheck:
             logger.info(f"Feature : {field}")
             
             range_to_use = cut_info['range']
-            prepostcomp  = cut_info['prepostcomp']
+            prepostcomp  = cut_info['prepostcomp'] if self.check_pre_post else False
 
             # get the field from self.ladder_data
-            preint_field_from_ladder_data  = self.ladder_data[field]['PreInt'].val
+            preint_field_from_ladder_data  = self.ladder_data[field]['PreInt'].val if self.check_pre_post else None
             postint_field_from_ladder_data = self.ladder_data[field]['PostInt'].val
 
-            
             # pre-post int difference
             prepostdiff = np.full(12, np.nan)
             if prepostcomp:
@@ -116,8 +116,8 @@ class QualityCheck:
             else:
                 if prepostcomp:
                     grade = np.where(prepostdiff <= 0.0, 'A', 'F')
-                else:
-                    raise Exception('both range and prepostcomp can be set at null ... check qc_config !')
+                #else:
+                #    raise Exception('both range and prepostcomp can be set at null ... check qc_config !')
                 
             grade_dict[field] = grade.tolist()    
 
