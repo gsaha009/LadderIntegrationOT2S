@@ -203,6 +203,12 @@ def main():
                         required=False,
                         default="qc_config.yaml",
                         help="Helper config for quality check from Ladder.root")
+    parser.add_argument('-o',
+                        '--outdirbase',
+                        type=str,
+                        required=False,
+                        default="",
+                        help="OutputdirBase")
     parser.add_argument('-t',
                         '--tag',
                         type=str,
@@ -258,7 +264,8 @@ def main():
     calibdt      = m['datetime']
 
     outdir_name = f"TB2SLadders__pos_{ladder_1_pos}__TB2S_Ladder_{ladder_1_id}__pos_{ladder_2_pos}__TB2S_Ladder_{ladder_2_id}__{cooltemp}__{calibname}Analysis__{dttag}"
-    outdir_main = os.path.join(calibration_output_basedir, outdir_name)
+    #outdir_main = os.path.join(calibration_output_basedir, outdir_name)
+    outdir_main = os.path.join(args.outdirbase, outdir_name)
     if not os.path.isdir(outdir_main):
         os.mkdir(outdir_main)
 
@@ -631,7 +638,22 @@ def main():
             opticalgroup=args.opticalgroup,
         )
         sparseLadderRootFile.main(split_args)
-            
+
+        #### ----------- to do --------------- ###
+        # Copy the POTATO compatiable files to potato/data/LocalFiles/DropBox folder
+        # If preInt results are available, do the same
+        # Run Potato here on the POTATO compatiable ROOT files
+        # Do the same with the PreInt results, if available
+        #   Then we will get two different xml files, one for Analyzer and other for Grader,
+        #   total 2x12 = 24 xml files per ladder, 48 files if pre-int results are available
+        # Copy those 24 or 48 files to the Analysis dir
+        # Create POTATO_Analysis dir in each ladder dir
+        #   e.g. Pos_1__TB2S_Ladder_minus_6CP_9/PotatoAnalysis
+        #   create Analyzer and Grader diras inside
+        #   e.g. Pos_1__TB2S_Ladder_minus_6CP_9/PotatoAnalysis/Analyzer(Grader)
+        # Copy xml files to Analyzer and Grader, but map the module IDs with the file names
+
+        
         
     real_stop = time.perf_counter()
     cpu_stop  = time.process_time()
