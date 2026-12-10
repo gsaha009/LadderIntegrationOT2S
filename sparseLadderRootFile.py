@@ -78,9 +78,11 @@ class Histogrammer():
     def setMonitorGraphStyle(self, graph):
         graph.SetMarkerStyle(self.markerStyle)
         graph.SetMarkerSize(self.markerSize)
-        graph.SetLineColor(ROOT.kRed)
+        graph.SetLineColor(632)
+        #graph.SetLineColor(ROOT.kRed)
         graph.SetLineWidth(self.lineWidth)
-        graph.SetLineStyle(ROOT.kSolid)
+        #graph.SetLineStyle(ROOT.kSolid)
+        graph.SetLineStyle(1)
         # Configure x-axis to display time correctly
         graph.GetXaxis().SetTimeDisplay(1)
         graph.GetXaxis().SetNdivisions(self.timeDivision)
@@ -88,12 +90,14 @@ class Histogrammer():
         graph.GetXaxis().SetTimeOffset(0)
 
 
-    def setIVGraphStyle(self, graph, color=ROOT.kRed):
+    #def setIVGraphStyle(self, graph, color=ROOT.kRed):
+    def setIVGraphStyle(self, graph, color=632):
         graph.SetMarkerStyle(self.markerStyle)
         graph.SetMarkerSize(self.markerSizeIV)
         graph.SetLineColor(color)
         graph.SetLineWidth(self.lineWidth)
-        graph.SetLineStyle(ROOT.kSolid)
+        #graph.SetLineStyle(ROOT.kSolid)
+        graph.SetLineStyle(1)
         
 
     def makeGraph(self, x, y, max_points=None):
@@ -210,7 +214,8 @@ class Histogrammer():
 
         if type == "ENV_Temperature" or type == "CARRIER_Temperature" or type == "SENSOR_Temperature":
             yAxisTitle = "Temperature [#circC]"
-            color = ROOT.kRed
+            #color = ROOT.kRed
+            color = 632
             if type == "ENV_Temperature":
                 title = "Environment Temperature"
             elif type == "CARRIER_Temperature":
@@ -219,11 +224,13 @@ class Histogrammer():
                 title = "Sensor Temperature"
         elif type == "Humidity":
             yAxisTitle = "Relative Humidity [%]"
-            color = ROOT.kGreen
+            #color = ROOT.kGreen
+            color = 416
             title = "Environment Humidity"
         elif type == "Timestamp":
             yAxisTitle = "Local Time"
-            color = ROOT.kBlack
+            #color = ROOT.kBlack
+            color = 1
             title = type
             graph.GetYaxis().SetTimeDisplay(1)
             graph.GetYaxis().SetNdivisions(self.timeDivision)
