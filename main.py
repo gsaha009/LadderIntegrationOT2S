@@ -207,7 +207,7 @@ def main():
                         '--outdirbase',
                         type=str,
                         required=False,
-                        default="",
+                        default="/home/xtaldaq/cms/assembly-software/integration/static/testresults",
                         help="OutputdirBase")
     parser.add_argument('-t',
                         '--tag',
