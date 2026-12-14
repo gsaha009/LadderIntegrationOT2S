@@ -1008,7 +1008,9 @@ def main(args):
     logger.info(f"✅ Wrote {outfile_ladder_name} with ModuleIDs as NameId_OpticalGroup \n")
     outfile_ladder.Close()
 
-    jsfilename = f"{OUTDIR}/../../../OG_ModId_LpgbtId_VtrxId_map.json"
+    # OUTDIR is <ladder directory>/ROOTfilesForDCA/Results.
+    ladder_output_dir = os.path.dirname(os.path.dirname(os.path.normpath(OUTDIR)))
+    jsfilename = os.path.join(ladder_output_dir, "OG_ModId_LpgbtId_VtrxId_map.json")
     with open(jsfilename, "w", encoding="utf-8") as jfile:
         json.dump(OG_map_dict, jfile, indent=2, 
                   ensure_ascii=False, default=encode_root_string)
