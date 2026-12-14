@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import yaml
+import json
 import ROOT
 import time
 import numpy as np
@@ -22,6 +23,11 @@ from datetime import datetime
 
 import logging
 logger = logging.getLogger('main')
+
+def encode_root_string(obj):
+    if isinstance(obj, ROOT.TObjString):
+        return str(obj.GetString().Data())
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
 def load_cfg(cfg):
@@ -887,7 +893,7 @@ def main(args):
     dqm_board_dir = dqm_file.Get("Detector/Board_0")
 
     
-
+    OG_map_dict = {}
     
     # Loop over the Optical Groups
     for OG in OGs:
@@ -936,6 +942,12 @@ def main(args):
             vtrx_id  = obj.GetKey(f"D_B(0)_VTRxFuseId_OpticalGroup({OG})").ReadObj()
             logger.info(f" ... LpGBTID    : {lpgbt_id}")
             logger.info(f" ... VTRxID     : {vtrx_id}")
+
+            OG_map_dict[name] = {
+                "ModuleId"    : modID,
+                "LpGBTFuseId" : lpgbt_id,
+                "VtrxId"      : vtrx_id 
+            }
             
             #outfilename = f"Results__{test_type}__{modID}__{name}__Ladder_{ladID}__CO2_{coolTemp}.root"
             outfilename = f"{modID}_{fmt_start_time}_{cooltemp_sign}{abs(coolTemp)}C_{test_type}_{ph2acf_version}.root"
@@ -996,6 +1008,14 @@ def main(args):
     logger.info(f"✅ Wrote {outfile_ladder_name} with ModuleIDs as NameId_OpticalGroup \n")
     outfile_ladder.Close()
 
+    jsfilename = f"{OUTDIR}/../../../OG_ModId_LpgbtId_VtrxId_map.json"
+    with open(jsfilename, "w", encoding="utf-8") as jfile:
+        json.dump(OG_map_dict, jfile, indent=2, 
+                  ensure_ascii=False, default=encode_root_string)
+
+    logger.info(f"✅ Dump OG-ModuleId-LpGBTFuseId-VtrxId in JSON : {jsfilename} \n")
+    
+    
     REAL_STOP = time.perf_counter()
     CPU_STOP  = time.time()
 

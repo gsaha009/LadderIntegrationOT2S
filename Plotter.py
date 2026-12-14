@@ -20,11 +20,11 @@ import logging
 logger = logging.getLogger('main')
 
 import ROOT
-#ROOT.gROOT.SetBatch(True)
+ROOT.gROOT.SetBatch(True)
 import CMS_lumi
 from tdrstyle import *
 
-#ROOT.gStyle.SetImageScaling(3.0)
+ROOT.gStyle.SetImageScaling(3.0)
 
 
 

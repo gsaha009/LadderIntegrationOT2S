@@ -1,5 +1,8 @@
 import os
 import re
+import shutil
+import subprocess
+from pathlib import Path
 import sys
 import time
 import copy
@@ -16,6 +19,7 @@ from argparse import Namespace
 from DataLoader import DataLoader
 from PlotterUser import PlotterUser
 from QualityCheck import QualityCheck
+import read_xml
 import sparseLadderRootFile
 
 
@@ -112,6 +116,93 @@ def looksLikePotatoConvertedFile(fname):
         return True
 
     
+def run_potato(src_path, potato_dropbox_path, out_ladder_path, stage):
+    """Run POTATO for one ladder and save Grader and Analyzer XML files under PreInt or PostInt."""
+    stages = {'preint': 'PreInt', 'postint': 'PostInt'}
+    if stage.lower() not in stages:
+        raise ValueError(f'Expected PreInt or PostInt, got {stage!r}')
+    logger = logging.getLogger("main")
+    # Example PostInt ROOT input
+    # Pos_1__TB2S_Ladder_minus_6CP_9/ROOTfilesForDCA/Results/PotatoCompatible/*.root
+    roots = sorted(f for f in Path(src_path).glob('*.root') if f.is_file())
+    if not roots:
+        raise FileNotFoundError(f'No POTATO compatible ROOT files found in {src_path}')
+    if len(roots) != 12:
+        raise RuntimeError(f'Expected 12 POTATO compatible ROOT files, found {len(roots)} in {src_path}')
+
+    # Example POTATO working directory
+    # /home/xtaldaq/cms/POTATO/potato/data/LocalFiles/
+    # DropBox, Grader, and Analyzer are cleared for each run.
+    dropbox = Path(potato_dropbox_path).absolute()
+    local = dropbox.parent
+    grader = local / 'Grader'
+    analyzer = local / 'Analyzer'
+    potato = local.parent.parent
+
+    # Validate the installation before clearing any shared files.
+    if dropbox.parts[-3:] != ('data', 'LocalFiles', 'DropBox'):
+        raise ValueError(f'Expected a POTATO data/LocalFiles/DropBox path, got {dropbox}')
+    for directory in (dropbox, grader, analyzer):
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError(f'Expected a real POTATO working directory at {directory}')
+    for script in (potato / 'setupPotato.sh', potato / 'Express' / 'PotatoExpress'):
+        if not script.is_file():
+            raise FileNotFoundError(script)
+
+    # Example output paths for Pos_1__TB2S_Ladder_minus_6CP_9
+    # POTATOAnalysisResults/PreInt/{Grader,Analyzer}/
+    # POTATOAnalysisResults/PostInt/{Grader,Analyzer}/
+    # POTATOAnalysisResults/CombinedYamls/<module>.yaml
+    results = Path(out_ladder_path) / 'POTATOAnalysisResults'
+    destination = results / stages[stage.lower()]
+    for name in stages.values():
+        (results / name).mkdir(parents=True, exist_ok=True)
+
+    def clear_directory(directory):
+        logger.info(f'Clearing {directory}')
+        for entry in directory.iterdir():
+            if entry.is_symlink() or not entry.is_dir():
+                entry.unlink()
+            else:
+                shutil.rmtree(entry)
+
+    clear_directory(dropbox)
+    for xml in local.glob('Grader2S*.xml'):
+        if xml.is_file() or xml.is_symlink():
+            xml.unlink()
+    clear_directory(grader)
+    clear_directory(analyzer)
+
+    for root in roots:
+        shutil.copy(root, dropbox)
+        logger.info(f'Copied {root} to {dropbox}')
+
+    subprocess.run(
+        ['bash', '-c', 'source setupPotato.sh && cd Express && ./PotatoExpress -u sbgtb2s'],
+        cwd=potato, check=True,
+    )
+
+    exports = {}
+    for source, pattern in ((grader, 'Grader2S*.xml'), (analyzer, '*.xml')):
+        files = sorted(path for path in source.glob(pattern) if path.is_file())
+        if not files:
+            raise FileNotFoundError(f'No {pattern} files produced in {source}')
+        exports[destination / source.name] = files
+
+    for folder, files in exports.items():
+        folder.mkdir(exist_ok=True)
+        for old_xml in folder.glob('*.xml'):
+            if old_xml.is_file() or old_xml.is_symlink():
+                old_xml.unlink()
+        for xml in files:
+            shutil.copy(xml, folder)
+        logger.info(f'Copied {len(files)} XML files to {folder}')
+
+    if stage.lower() == 'postint' or (results / 'PostInt' / 'Grader').is_dir():
+        count = read_xml.export_combined_modules(results)
+        logger.info(f'Wrote {count} combined module YAML files to {results / "CombinedYamls"}')
+
+
 def main():
     
     real_start = time.perf_counter()
@@ -209,6 +300,12 @@ def main():
                         required=False,
                         default="/home/xtaldaq/cms/assembly-software/integration/static/testresults",
                         help="OutputdirBase")
+    parser.add_argument('-potatodropbox',
+                        '--potato_dropbox_path',
+                        type=str,
+                        required=False,
+                        default="/home/xtaldaq/cms/POTATO/potato/data/LocalFiles/DropBox",
+                        help="Potato DropBox Path")
     parser.add_argument('-t',
                         '--tag',
                         type=str,
@@ -585,8 +682,8 @@ def main():
         if not os.path.isdir(split_output_path):
             os.mkdir(split_output_path)
         split_output_path = f'{split_output_path}'
-        split_tag = f"v_{dttag}" if args.tag == "" else f"v_{args.tag}"
-        split_output_path = f"{split_output_path}/{split_tag}"
+        #split_tag = f"v_{dttag}" if args.tag == "" else f"v_{args.tag}"
+        #split_output_path = f"{split_output_path}/{split_tag}"
         logger.warning(f"Results dir : {split_output_path}")
         if os.path.isdir(split_output_path):
             logger.warning(f"{split_output_path} found")
@@ -641,6 +738,9 @@ def main():
 
         #### ----------- to do --------------- ###
         # Copy the POTATO compatiable files to potato/data/LocalFiles/DropBox folder
+        run_potato(Path(split_output_path) / 'PotatoCompatible',
+                   args.potato_dropbox_path, out_ladder_path, stage='PostInt')
+
         # If preInt results are available, do the same
         # Run Potato here on the POTATO compatiable ROOT files
         # Do the same with the PreInt results, if available
@@ -653,8 +753,12 @@ def main():
         #   e.g. Pos_1__TB2S_Ladder_minus_6CP_9/PotatoAnalysis/Analyzer(Grader)
         # Copy xml files to Analyzer and Grader, but map the module IDs with the file names
 
-        
-        
+        # NOW, its time to compare the pre-int and post-int results, if available, using POTATO
+    
+
+
+        # COPY THE ANALYSIS LOG FILE TO 2SFULLTEST FOLDER FOR JEROME
+
     real_stop = time.perf_counter()
     cpu_stop  = time.process_time()
         
