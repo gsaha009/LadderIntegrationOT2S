@@ -181,11 +181,14 @@ def run_potato(src_path, potato_path, out_ladder_path, stage):
     )
 
     exports = {}
-    for source, pattern in ((grader, 'Grader2S*.xml'), (analyzer, '*.xml')):
+    for source, pattern, folder in (
+        (local, 'Grader2S*.xml', 'Grader'),
+        (analyzer, '*.xml', 'Analyzer'),
+    ):
         files = sorted(path for path in source.glob(pattern) if path.is_file())
         if not files:
             raise FileNotFoundError(f'No {pattern} files produced in {source}')
-        exports[destination / source.name] = files
+        exports[destination / folder] = files
 
     for folder, files in exports.items():
         folder.mkdir(exist_ok=True)
