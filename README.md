@@ -45,7 +45,7 @@ source setup.sh
     - The main script is `main.py`
     - two mandatory inputs are `Ph2ACF Calibration Results directory` and `Ph2ACF VTRXoff Results directory`
       ```bash
-      python3 main.py -i path/to/2SfullTest -ivtrx path/to/vtrxoff -s <#to split the merged potato compatible ROOT file> -qccfg "bla.yaml" <#default is "qc_config.yaml">
+      python3 main.py -i path/to/2SfullTest -ivtrx path/to/vtrxoff -qccfg "bla.yaml"
       ```
   - IMPORTANT:
     - The `PreInt Results` should be downloaded before hand, and the best strategy would be to check if the files are correct.

@@ -322,8 +322,8 @@ def main():
     parser.add_argument("-s",
                         "--split",
                         action      = "store_true",
-                        default     = False,
-                        help="Split the Merged ROOT file to be uploaded DCA")
+                        default     = True,
+                        help=argparse.SUPPRESS)
     parser.add_argument("-og",
                         "--opticalgroup",
                         type=int,
