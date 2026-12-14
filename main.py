@@ -21,6 +21,7 @@ from PlotterUser import PlotterUser
 #from QualityCheck import QualityCheck
 import read_xml
 import sparseLadderRootFile
+# from combine_potato_yamls import combine_reports
 
 
 def extractModIDfromIV(fname):
@@ -777,10 +778,23 @@ def main():
         # Copy xml files to Analyzer and Grader, but map the module IDs with the file names
 
         # NOW, its time to compare the pre-int and post-int results, if available, using POTATO
+        # potato_results = Path(out_ladder_path) / 'POTATOAnalysisResults'
+        # map_dir = args.og_map_dir or args.preint_results.parent
+        # ladder_map = map_dir / f'TB2S_Ladder_{ladid}.json'
+        # combined_report = combine_reports(
+        #     potato_results / 'CombinedYamls',
+        #     ladder_map,
+        # )
+        # with (potato_results / 'LadderCombined.yaml').open('w', encoding='utf-8') as stream:
+        #     yaml.safe_dump(combined_report, stream, sort_keys=False)
     
 
 
         # COPY THE ANALYSIS LOG FILE TO 2SFULLTEST FOLDER FOR JEROME
+
+        # Create combined yaml for each ladder
+        
+
 
     real_stop = time.perf_counter()
     cpu_stop  = time.process_time()

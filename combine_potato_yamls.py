@@ -7,7 +7,6 @@ from pathlib import Path
 import yaml
 
 
-MAP_NAME = "OG_ModId_LpgbtId_VtrxId_map.json"
 STAGES = ("PostInt", "PreInt")
 
 
@@ -71,11 +70,16 @@ def combine_reports(input_dir, map_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_dir", type=Path, help="Directory holding the 12 module YAMLs")
-    parser.add_argument("--og-map", type=Path, help="Path to the ladder optical-group JSON map")
+    parser.add_argument("--og-map-dir", type=Path, required=True,
+                        help="Directory containing the ladder JSON maps")
     parser.add_argument("--output", type=Path, help="Output YAML path")
     args = parser.parse_args()
     input_dir = args.input_dir.resolve()
-    map_path = args.og_map or input_dir.parent.parent / MAP_NAME
+    ladder_dir = input_dir.parent.parent.name
+    _, _, ladder_name = ladder_dir.partition("__")
+    if not ladder_name.startswith("TB2S_Ladder_"):
+        parser.error(f"Cannot infer the ladder ID from {ladder_dir!r}. Expected Pos_<i>__TB2S_Ladder_<ID>.")
+    map_path = args.og_map_dir / f"{ladder_name}.json"
     output = args.output or input_dir.parent / "LadderCombined.yaml"
 
     try:
