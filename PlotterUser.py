@@ -995,204 +995,205 @@ class PlotterUser(Plotter):
 
 
 
-                    # 3 sigma
-                    # module level
-                    common_noise_3sigma_module = moduleDict['common_3sigma_noise_module']
-                    common_noise_3sigma_mod.append(common_noise_3sigma_module)
-                    # module (bottom sensor)
-                    common_noise_3sigma_module_bot = moduleDict['common_3sigma_noise_module_bot']
-                    common_noise_3sigma_bot_mod.append(common_noise_3sigma_module_bot)
-                    # module (top sensor)
-                    common_noise_3sigma_module_top = moduleDict['common_3sigma_noise_module_top']
-                    common_noise_3sigma_top_mod.append(common_noise_3sigma_module_top)
-                    
-                    # hb-0
-                    common_noise_3sigma_hb0_dict = moduleDict['common_3sigma_noise_hb0']
-                    common_noise_3sigma_hb0 = common_noise_3sigma_hb0_dict['allCBC']
-                    common_noise_3sigma_hb0_mod.append(common_noise_3sigma_hb0)
-                    # hb-0 (bottom)
-                    common_noise_3sigma_hb0_bot_dict = moduleDict['common_3sigma_noise_hb0_bot']
-                    common_noise_3sigma_hb0_bot = common_noise_3sigma_hb0_bot_dict['allCBC']
-                    common_noise_3sigma_hb0_bot_mod.append(common_noise_3sigma_hb0_bot)
-                    # hb-0 (top)
-                    common_noise_3sigma_hb0_top_dict = moduleDict['common_3sigma_noise_hb0_top']
-                    common_noise_3sigma_hb0_top = common_noise_3sigma_hb0_top_dict['allCBC']
-                    common_noise_3sigma_hb0_top_mod.append(common_noise_3sigma_hb0_top)
-                    # hb-1
-                    common_noise_3sigma_hb1_dict = moduleDict['common_3sigma_noise_hb1']
-                    common_noise_3sigma_hb1 = common_noise_3sigma_hb1_dict['allCBC']
-                    common_noise_3sigma_hb1_mod.append(common_noise_3sigma_hb1)
-                    # hb-1 (bottom)
-                    common_noise_3sigma_hb1_bot_dict = moduleDict['common_3sigma_noise_hb1_bot']
-                    common_noise_3sigma_hb1_bot = common_noise_3sigma_hb1_bot_dict['allCBC']
-                    common_noise_3sigma_hb1_bot_mod.append(common_noise_3sigma_hb1_bot)
-                    # hb-1 (top)
-                    common_noise_3sigma_hb1_top_dict = moduleDict['common_3sigma_noise_hb1_top']
-                    common_noise_3sigma_hb1_top = common_noise_3sigma_hb1_top_dict['allCBC']
-                    common_noise_3sigma_hb1_top_mod.append(common_noise_3sigma_hb1_top)
-                    
-                    
-                    # Plotting common noise (for whole module)
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_module)),
-                                    data_list  = [common_noise_3sigma_module],
-                                    legends    = ["Module"],
-                                    title      = f"CMNoiseHits_3sigma_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHits_3sigma_moduleLevel_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    #ylim       = [0.0,12.0],
-                                    outdir     = _outdirMod,
-                                    linewidth  = 0.0,
-                                    markersize = 0.5,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.05,
-                                    fitlinewidth = 2.0,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit,
-                                    #mean_init  = 1500.0,
-                                    #sigma_init = 40.0
-                                    )
-                    # Plotting common noise (top and bot sensors at module level)
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_module_bot)),
-                                    data_list  = [common_noise_3sigma_module_bot, common_noise_3sigma_module_top],
-                                    legends    = ["Bottom Sensor", "Top Sensor"],
-                                    title      = f"CMNoiseHits_3sigma_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHits_3sigma_module_sensorLevel_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    #ylim       = [0.0,12.0],
-                                    outdir     = _outdirMod,
-                                    linewidth  = 0.0,
-                                    markersize = 0.5,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.05,
-                                    fitlinewidth = 2.0,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit,
-                                    #mean_init  = 800.0,
-                                    #sigma_init = 30.0
-                                    )
-                    # Plotting common noise (hybrids at module level)
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0)),
-                                    data_list  = [common_noise_3sigma_hb0, common_noise_3sigma_hb1],
-                                    legends    = ["Hybrid 0", "Hybrid 1"],
-                                    title      = f"CMNoiseHits_3sigma_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHits_3sigma_hybridLevel_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    #ylim       = [0.0,12.0],
-                                    outdir     = _outdirMod,
-                                    linewidth  = 0.0,
-                                    markersize = 0.5,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.05,
-                                    fitlinewidth = 2.0,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit,
-                                    #mean_init  = 800.0,
-                                    #sigma_init = 100.0
-                                    )
-                    # Plotting common noise (Top sensor)
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0_top)),
-                                    data_list  = [common_noise_3sigma_hb0_top, common_noise_3sigma_hb1_top],
-                                    legends    = ["Hybrid 0", "Hybrid 1"],
-                                    title      = f"CMNoiseHits_3sigma_Top_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHits_3sigma_hybridLevel_topSensor_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    #ylim       = [0.0,12.0],
-                                    linewidth  = 0.0,
-                                    markersize = 0.5,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.05,
-                                    fitlinewidth = 2.0,
-                                    outdir     = _outdirMod,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit
-                                    )
-                    # Plotting common noise (Bottom sensor)
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0_bot)),
-                                    data_list  = [common_noise_3sigma_hb0_bot, common_noise_3sigma_hb1_bot],
-                                    legends    = ["Hybrid 0", "Hybrid 1"],
-                                    title      = f"CMNoiseHits_3sigma_Bot_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHits_3sigma_hybridLevel_botSensor_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    #ylim       = [0.0,12.0],
-                                    outdir     = _outdirMod,
-                                    linewidth  = 0.0,
-                                    markersize = 0.5,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.05,
-                                    fitlinewidth = 2.0,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit
-                                    )
-                    
+                    # Temporarily disabled because a PreInt ROOT file lacks nHits_3sigma.
+                    # # 3 sigma
+                    # # module level
+                    # common_noise_3sigma_module = moduleDict['common_3sigma_noise_module']
+                    # common_noise_3sigma_mod.append(common_noise_3sigma_module)
+                    # # module (bottom sensor)
+                    # common_noise_3sigma_module_bot = moduleDict['common_3sigma_noise_module_bot']
+                    # common_noise_3sigma_bot_mod.append(common_noise_3sigma_module_bot)
+                    # # module (top sensor)
+                    # common_noise_3sigma_module_top = moduleDict['common_3sigma_noise_module_top']
+                    # common_noise_3sigma_top_mod.append(common_noise_3sigma_module_top)
 
-                    # Plotting hist for stripNoise per CBC : [hb0 cbc level]
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0_dict["CBC_0"])),
-                                    data_list  = [common_noise_3sigma_hb0_dict['CBC_0'],
-                                                  common_noise_3sigma_hb0_dict['CBC_1'],
-                                                  common_noise_3sigma_hb0_dict['CBC_2'],
-                                                  common_noise_3sigma_hb0_dict['CBC_3'],
-                                                  common_noise_3sigma_hb0_dict['CBC_4'],
-                                                  common_noise_3sigma_hb0_dict['CBC_5'],
-                                                  common_noise_3sigma_hb0_dict['CBC_6'],
-                                                  common_noise_3sigma_hb0_dict['CBC_7']],
-                                    legends    = [f"CBC{i}" for i in range(8)],
-                                    title      = f"CMNoiseHitsCBC_3sigma_hb0_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHitsDistributionCBC_3sigma_sensorLevel_hb0_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    outdir     = _outdirModCBC,
-                                    colors     = ["#0B1A2F", "#152C4D", "#1F3E6C", "#29508A", "#3362A9", "#3D74C7", "#4796E6", "#61B4FF"],
-                                    linestyles = 8*["-"],
-                                    linewidth  = 1.0,
-                                    markersize = 0.3,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.2,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit,
-                                    fitlinewidth = 0.5,
-                                    #mean_init  = 100.0,
-                                    #sigma_init = 20.0
-                                    )
-                    
-                    self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb1_dict["CBC_0"])),
-                                    data_list  = [common_noise_3sigma_hb1_dict['CBC_0'],
-                                                  common_noise_3sigma_hb1_dict['CBC_1'],
-                                                  common_noise_3sigma_hb1_dict['CBC_2'],
-                                                  common_noise_3sigma_hb1_dict['CBC_3'],
-                                                  common_noise_3sigma_hb1_dict['CBC_4'],
-                                                  common_noise_3sigma_hb1_dict['CBC_5'],
-                                                  common_noise_3sigma_hb1_dict['CBC_6'],
-                                                  common_noise_3sigma_hb1_dict['CBC_7']],
-                                    legends    = [f"CBC{i}" for i in range(8)],
-                                    title      = f"CMNoiseHitsCBC_3sigma_hb1_{moduleID}",
-                                    name       = f"Plot_CommonNoiseHitsDistributionCBC_3sigma_sensorLevel_hb1_{moduleID}_{datakey}",
-                                    xlabel     = "Number of hits",
-                                    ylabel     = "Number of events",
-                                    outdir     = _outdirModCBC,
-                                    colors     = ["#2E0000", "#4A0A0A", "#661515", "#821F1F", "#9E2A2A", "#BA3535", "#D65050", "#F26B6B"],
-                                    linestyles = 8*["-"],
-                                    linewidth  = 1.0,
-                                    markersize = 0.3,
-                                    capsize    = 0.0,
-                                    elinewidth = 0.2,
-                                    fit        = self.testinfo.get("fit_common_noise"),
-                                    #fitmodel   = self.__gauss_model,
-                                    #fitfunc    = self.__gauss_fit,
-                                    fitlinewidth = 0.5,
-                                    #mean_init  = 100.0,
-                                    #sigma_init = 20.0
-                                    )
+                    # # hb-0
+                    # common_noise_3sigma_hb0_dict = moduleDict['common_3sigma_noise_hb0']
+                    # common_noise_3sigma_hb0 = common_noise_3sigma_hb0_dict['allCBC']
+                    # common_noise_3sigma_hb0_mod.append(common_noise_3sigma_hb0)
+                    # # hb-0 (bottom)
+                    # common_noise_3sigma_hb0_bot_dict = moduleDict['common_3sigma_noise_hb0_bot']
+                    # common_noise_3sigma_hb0_bot = common_noise_3sigma_hb0_bot_dict['allCBC']
+                    # common_noise_3sigma_hb0_bot_mod.append(common_noise_3sigma_hb0_bot)
+                    # # hb-0 (top)
+                    # common_noise_3sigma_hb0_top_dict = moduleDict['common_3sigma_noise_hb0_top']
+                    # common_noise_3sigma_hb0_top = common_noise_3sigma_hb0_top_dict['allCBC']
+                    # common_noise_3sigma_hb0_top_mod.append(common_noise_3sigma_hb0_top)
+                    # # hb-1
+                    # common_noise_3sigma_hb1_dict = moduleDict['common_3sigma_noise_hb1']
+                    # common_noise_3sigma_hb1 = common_noise_3sigma_hb1_dict['allCBC']
+                    # common_noise_3sigma_hb1_mod.append(common_noise_3sigma_hb1)
+                    # # hb-1 (bottom)
+                    # common_noise_3sigma_hb1_bot_dict = moduleDict['common_3sigma_noise_hb1_bot']
+                    # common_noise_3sigma_hb1_bot = common_noise_3sigma_hb1_bot_dict['allCBC']
+                    # common_noise_3sigma_hb1_bot_mod.append(common_noise_3sigma_hb1_bot)
+                    # # hb-1 (top)
+                    # common_noise_3sigma_hb1_top_dict = moduleDict['common_3sigma_noise_hb1_top']
+                    # common_noise_3sigma_hb1_top = common_noise_3sigma_hb1_top_dict['allCBC']
+                    # common_noise_3sigma_hb1_top_mod.append(common_noise_3sigma_hb1_top)
+
+
+                    # # Plotting common noise (for whole module)
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_module)),
+                    #                 data_list  = [common_noise_3sigma_module],
+                    #                 legends    = ["Module"],
+                    #                 title      = f"CMNoiseHits_3sigma_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHits_3sigma_moduleLevel_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 #ylim       = [0.0,12.0],
+                    #                 outdir     = _outdirMod,
+                    #                 linewidth  = 0.0,
+                    #                 markersize = 0.5,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.05,
+                    #                 fitlinewidth = 2.0,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit,
+                    #                 #mean_init  = 1500.0,
+                    #                 #sigma_init = 40.0
+                    #                 )
+                    # # Plotting common noise (top and bot sensors at module level)
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_module_bot)),
+                    #                 data_list  = [common_noise_3sigma_module_bot, common_noise_3sigma_module_top],
+                    #                 legends    = ["Bottom Sensor", "Top Sensor"],
+                    #                 title      = f"CMNoiseHits_3sigma_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHits_3sigma_module_sensorLevel_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 #ylim       = [0.0,12.0],
+                    #                 outdir     = _outdirMod,
+                    #                 linewidth  = 0.0,
+                    #                 markersize = 0.5,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.05,
+                    #                 fitlinewidth = 2.0,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit,
+                    #                 #mean_init  = 800.0,
+                    #                 #sigma_init = 30.0
+                    #                 )
+                    # # Plotting common noise (hybrids at module level)
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0)),
+                    #                 data_list  = [common_noise_3sigma_hb0, common_noise_3sigma_hb1],
+                    #                 legends    = ["Hybrid 0", "Hybrid 1"],
+                    #                 title      = f"CMNoiseHits_3sigma_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHits_3sigma_hybridLevel_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 #ylim       = [0.0,12.0],
+                    #                 outdir     = _outdirMod,
+                    #                 linewidth  = 0.0,
+                    #                 markersize = 0.5,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.05,
+                    #                 fitlinewidth = 2.0,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit,
+                    #                 #mean_init  = 800.0,
+                    #                 #sigma_init = 100.0
+                    #                 )
+                    # # Plotting common noise (Top sensor)
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0_top)),
+                    #                 data_list  = [common_noise_3sigma_hb0_top, common_noise_3sigma_hb1_top],
+                    #                 legends    = ["Hybrid 0", "Hybrid 1"],
+                    #                 title      = f"CMNoiseHits_3sigma_Top_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHits_3sigma_hybridLevel_topSensor_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 #ylim       = [0.0,12.0],
+                    #                 linewidth  = 0.0,
+                    #                 markersize = 0.5,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.05,
+                    #                 fitlinewidth = 2.0,
+                    #                 outdir     = _outdirMod,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit
+                    #                 )
+                    # # Plotting common noise (Bottom sensor)
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0_bot)),
+                    #                 data_list  = [common_noise_3sigma_hb0_bot, common_noise_3sigma_hb1_bot],
+                    #                 legends    = ["Hybrid 0", "Hybrid 1"],
+                    #                 title      = f"CMNoiseHits_3sigma_Bot_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHits_3sigma_hybridLevel_botSensor_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 #ylim       = [0.0,12.0],
+                    #                 outdir     = _outdirMod,
+                    #                 linewidth  = 0.0,
+                    #                 markersize = 0.5,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.05,
+                    #                 fitlinewidth = 2.0,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit
+                    #                 )
+
+
+                    # # Plotting hist for stripNoise per CBC : [hb0 cbc level]
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb0_dict["CBC_0"])),
+                    #                 data_list  = [common_noise_3sigma_hb0_dict['CBC_0'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_1'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_2'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_3'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_4'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_5'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_6'],
+                    #                               common_noise_3sigma_hb0_dict['CBC_7']],
+                    #                 legends    = [f"CBC{i}" for i in range(8)],
+                    #                 title      = f"CMNoiseHitsCBC_3sigma_hb0_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHitsDistributionCBC_3sigma_sensorLevel_hb0_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 outdir     = _outdirModCBC,
+                    #                 colors     = ["#0B1A2F", "#152C4D", "#1F3E6C", "#29508A", "#3362A9", "#3D74C7", "#4796E6", "#61B4FF"],
+                    #                 linestyles = 8*["-"],
+                    #                 linewidth  = 1.0,
+                    #                 markersize = 0.3,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.2,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit,
+                    #                 fitlinewidth = 0.5,
+                    #                 #mean_init  = 100.0,
+                    #                 #sigma_init = 20.0
+                    #                 )
+
+                    # self.plot_basic(x          = np.arange(len(common_noise_3sigma_hb1_dict["CBC_0"])),
+                    #                 data_list  = [common_noise_3sigma_hb1_dict['CBC_0'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_1'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_2'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_3'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_4'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_5'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_6'],
+                    #                               common_noise_3sigma_hb1_dict['CBC_7']],
+                    #                 legends    = [f"CBC{i}" for i in range(8)],
+                    #                 title      = f"CMNoiseHitsCBC_3sigma_hb1_{moduleID}",
+                    #                 name       = f"Plot_CommonNoiseHitsDistributionCBC_3sigma_sensorLevel_hb1_{moduleID}_{datakey}",
+                    #                 xlabel     = "Number of hits",
+                    #                 ylabel     = "Number of events",
+                    #                 outdir     = _outdirModCBC,
+                    #                 colors     = ["#2E0000", "#4A0A0A", "#661515", "#821F1F", "#9E2A2A", "#BA3535", "#D65050", "#F26B6B"],
+                    #                 linestyles = 8*["-"],
+                    #                 linewidth  = 1.0,
+                    #                 markersize = 0.3,
+                    #                 capsize    = 0.0,
+                    #                 elinewidth = 0.2,
+                    #                 fit        = self.testinfo.get("fit_common_noise"),
+                    #                 #fitmodel   = self.__gauss_model,
+                    #                 #fitfunc    = self.__gauss_fit,
+                    #                 fitlinewidth = 0.5,
+                    #                 #mean_init  = 100.0,
+                    #                 #sigma_init = 20.0
+                    #                 )
 
 
 
@@ -1317,79 +1318,80 @@ class PlotterUser(Plotter):
                     #common_noise_fit_hb1_cbc_top_mod[martaTemp].append([common_noise_hb1_top_dict[f'CBC_{i}_fit_params']['cmnFraction'] for i in range(8)])
                     
                     
-                    if self.testinfo.get("fit_simultaneous_common_noise") == True:
-                        common_noise_3sigma_hb0_dict = moduleDict['common_3sigma_noise_hb0']
-                        common_noise_3sigma_hb1_dict = moduleDict['common_3sigma_noise_hb1']
-                        
-                        cmn_res_hb0 = self.simfit_and_analyse(common_noise_hb0_dict,
-                                                              common_noise_3sigma_hb0_dict,
-                                                              labels=["nHits : 0 sigma", "nHits : 3 sigma", "CMNoise"],
-                                                              title = f"CMN_fitted_hb0_{moduleID}",
-                                                              name = f"Plot_CommonNoiseCBC_hb0_bothSensors_{moduleID}_{datakey}",
-                                                              outdir = _outdirModCBC)
-                        common_noise_frac_simfit_hb0_cbc_mod.append(cmn_res_hb0)
-                        
-                        cmn_res_hb1 = self.simfit_and_analyse(common_noise_hb1_dict,
-                                                              common_noise_3sigma_hb1_dict,
-                                                              labels=["nHits : 0 sigma", "nHits : 3 sigma", "CMNoise"],
-                                                              title = f"CMN_fitted_hb1_{moduleID}",
-                                                              name = f"Plot_CommonNoiseCBC_hb1_bothSensors_{moduleID}_{datakey}",
-                                                              outdir = _outdirModCBC)
-                        
-                        common_noise_frac_simfit_hb1_cbc_mod.append(cmn_res_hb1)
-                        
-                        #from IPython import embed; embed()
-                            
-                        """
-                        # loop over CBCs
-                        for i in range(8):
-                        fracs = []
-                        nHits_0sigma = np.array(common_noise_hb0_dict[f'CBC_{i}'])[:,0]
-                        sigmaHits_0sigma = np.array(common_noise_hb0_dict[f'CBC_{i}'])[:,1]
-                        nHits_3sigma = np.array(common_noise_3sigma_hb0_dict[f'CBC_{i}'])[:,0]
-                        sigmaHits_3sigma = np.array(common_noise_3sigma_hb0_dict[f'CBC_{i}'])[:,1]
-                        
-                        logger.info(f"fitting nHits for CBC_{i}")
-                        sigma_fit, k_probs_fit, res = CMNmod.fit_k_and_sigma_from_hists(nHits_0sigma,
-                        nHits_3sigma,
-                        sigmaHits_0sigma,
-                        sigmaHits_3sigma)
-                        
-                        P_A, P_B, R_A, R_B = CMNmod.predict_distributions(sigma_fit, k_probs_fit)
-                        expA = 10000 * P_A
-                        expB = 10000 * P_B
-                        #from IPython import embed; embed(); exit()
-                        
-                        N_BINS_K = 20
-                        K_MIN, K_MAX = -2.0, 2.0
-                        BIN_EDGES = np.linspace(K_MIN, K_MAX, N_BINS_K + 1)
-                        BIN_CENTERS = 0.5 * (BIN_EDGES[:-1] + BIN_EDGES[1:])
-                        BIN_WIDTH = BIN_EDGES[1] - BIN_EDGES[0]
-                        
-                        
-                        x = [ [np.arange(nHits_0sigma.shape[0]), np.arange(len(expA))] ,
-                        [np.arange(nHits_3sigma.shape[0]), np.arange(len(expB))] ,
-                        [BIN_CENTERS] ]
-                        y = [ [nHits_0sigma/10000, P_A] ,
-                        [nHits_3sigma/10000, P_B] ,
-                        [k_probs_fit] ]
-                        h3_width = BIN_WIDTH*0.9
-                        
-                        self.plot_fitted_result(x = x,
-                        y = y,
-                        w = h3_width,
-                        labels=["nHits : 0 sigma", "nHits : 3 sigma", "CMNoise"],
-                        title = f"CMN_fitted_hb0_{moduleID}_CBC{i}",
-                        name = f"Plot_CommonNoiseCBC_hb0_bothSensors_{moduleID}_{datakey}_CBC_{i}",
-                        outdir = _outdirCBC)
-                        
-                        from IPython import embed; embed()
-                        fracs.append(R_A['frac_common'])
-                        
-                        common_noise_frac_simfit_hb0_cbc_mod[martaTemp].append(fracs)
-                        """
-                    else:
-                        logger.warning("Skip common noise extraction by fitting nHits simultaneously for 0 & 3 sigma noise")
+                    # Temporarily disabled because a PreInt ROOT file lacks nHits_3sigma.
+                    # if self.testinfo.get("fit_simultaneous_common_noise") == True:
+                    #     common_noise_3sigma_hb0_dict = moduleDict['common_3sigma_noise_hb0']
+                    #     common_noise_3sigma_hb1_dict = moduleDict['common_3sigma_noise_hb1']
+
+                    #     cmn_res_hb0 = self.simfit_and_analyse(common_noise_hb0_dict,
+                    #                                           common_noise_3sigma_hb0_dict,
+                    #                                           labels=["nHits : 0 sigma", "nHits : 3 sigma", "CMNoise"],
+                    #                                           title = f"CMN_fitted_hb0_{moduleID}",
+                    #                                           name = f"Plot_CommonNoiseCBC_hb0_bothSensors_{moduleID}_{datakey}",
+                    #                                           outdir = _outdirModCBC)
+                    #     common_noise_frac_simfit_hb0_cbc_mod.append(cmn_res_hb0)
+
+                    #     cmn_res_hb1 = self.simfit_and_analyse(common_noise_hb1_dict,
+                    #                                           common_noise_3sigma_hb1_dict,
+                    #                                           labels=["nHits : 0 sigma", "nHits : 3 sigma", "CMNoise"],
+                    #                                           title = f"CMN_fitted_hb1_{moduleID}",
+                    #                                           name = f"Plot_CommonNoiseCBC_hb1_bothSensors_{moduleID}_{datakey}",
+                    #                                           outdir = _outdirModCBC)
+
+                    #     common_noise_frac_simfit_hb1_cbc_mod.append(cmn_res_hb1)
+
+                    #     #from IPython import embed; embed()
+
+                    #     """
+                    #     # loop over CBCs
+                    #     for i in range(8):
+                    #     fracs = []
+                    #     nHits_0sigma = np.array(common_noise_hb0_dict[f'CBC_{i}'])[:,0]
+                    #     sigmaHits_0sigma = np.array(common_noise_hb0_dict[f'CBC_{i}'])[:,1]
+                    #     nHits_3sigma = np.array(common_noise_3sigma_hb0_dict[f'CBC_{i}'])[:,0]
+                    #     sigmaHits_3sigma = np.array(common_noise_3sigma_hb0_dict[f'CBC_{i}'])[:,1]
+
+                    #     logger.info(f"fitting nHits for CBC_{i}")
+                    #     sigma_fit, k_probs_fit, res = CMNmod.fit_k_and_sigma_from_hists(nHits_0sigma,
+                    #     nHits_3sigma,
+                    #     sigmaHits_0sigma,
+                    #     sigmaHits_3sigma)
+
+                    #     P_A, P_B, R_A, R_B = CMNmod.predict_distributions(sigma_fit, k_probs_fit)
+                    #     expA = 10000 * P_A
+                    #     expB = 10000 * P_B
+                    #     #from IPython import embed; embed(); exit()
+
+                    #     N_BINS_K = 20
+                    #     K_MIN, K_MAX = -2.0, 2.0
+                    #     BIN_EDGES = np.linspace(K_MIN, K_MAX, N_BINS_K + 1)
+                    #     BIN_CENTERS = 0.5 * (BIN_EDGES[:-1] + BIN_EDGES[1:])
+                    #     BIN_WIDTH = BIN_EDGES[1] - BIN_EDGES[0]
+
+
+                    #     x = [ [np.arange(nHits_0sigma.shape[0]), np.arange(len(expA))] ,
+                    #     [np.arange(nHits_3sigma.shape[0]), np.arange(len(expB))] ,
+                    #     [BIN_CENTERS] ]
+                    #     y = [ [nHits_0sigma/10000, P_A] ,
+                    #     [nHits_3sigma/10000, P_B] ,
+                    #     [k_probs_fit] ]
+                    #     h3_width = BIN_WIDTH*0.9
+
+                    #     self.plot_fitted_result(x = x,
+                    #     y = y,
+                    #     w = h3_width,
+                    #     labels=["nHits : 0 sigma", "nHits : 3 sigma", "CMNoise"],
+                    #     title = f"CMN_fitted_hb0_{moduleID}_CBC{i}",
+                    #     name = f"Plot_CommonNoiseCBC_hb0_bothSensors_{moduleID}_{datakey}_CBC_{i}",
+                    #     outdir = _outdirCBC)
+
+                    #     from IPython import embed; embed()
+                    #     fracs.append(R_A['frac_common'])
+
+                    #     common_noise_frac_simfit_hb0_cbc_mod[martaTemp].append(fracs)
+                    #     """
+                    # else:
+                    #     logger.warning("Skip common noise extraction by fitting nHits simultaneously for 0 & 3 sigma noise")
 
                             
                 else:
@@ -1890,23 +1892,24 @@ class PlotterUser(Plotter):
             # same for common mode noise
             if self.testinfo.get("check_common_noise") == True:
 
-                if self.testinfo.get("fit_simultaneous_common_noise") == True:
-                    cmn_frac_hb0_cbc = np.array(common_noise_frac_simfit_hb0_cbc_mod)
-                    cmn_frac_hb1_cbc = np.array(common_noise_frac_simfit_hb1_cbc_mod)
-                    cmn_frac_cbc = np.concatenate((cmn_frac_hb0_cbc,
-                                                   np.zeros_like(cmn_frac_hb0_cbc[:,:1]),
-                                                   cmn_frac_hb1_cbc), axis=1)
-                        
-                    self.plot_heatmap(cmn_frac_cbc,
-                                      title       = f"CMNFrac_SimFit",
-                                      name        = f"Plot_CMNFrac_SimFit_bothHybrids_{datakey}",
-                                      xticklabels = moduleIDs,
-                                      yticklabels = [f"Hb0_CBC{i}" for i in range(8)] + ["SEH"] + [f"Hb1_CBC{i}" for i in range(8)],
-                                      colmap      = "coolwarm",
-                                      cb_label    = "nChannels",
-                                      vmin        = 0.0,
-                                      vmax        = 1.0,
-                                      outdir      = _outdir)
+                # Temporarily disabled because a PreInt ROOT file lacks nHits_3sigma.
+                # if self.testinfo.get("fit_simultaneous_common_noise") == True:
+                #     cmn_frac_hb0_cbc = np.array(common_noise_frac_simfit_hb0_cbc_mod)
+                #     cmn_frac_hb1_cbc = np.array(common_noise_frac_simfit_hb1_cbc_mod)
+                #     cmn_frac_cbc = np.concatenate((cmn_frac_hb0_cbc,
+                #                                    np.zeros_like(cmn_frac_hb0_cbc[:,:1]),
+                #                                    cmn_frac_hb1_cbc), axis=1)
+
+                #     self.plot_heatmap(cmn_frac_cbc,
+                #                       title       = f"CMNFrac_SimFit",
+                #                       name        = f"Plot_CMNFrac_SimFit_bothHybrids_{datakey}",
+                #                       xticklabels = moduleIDs,
+                #                       yticklabels = [f"Hb0_CBC{i}" for i in range(8)] + ["SEH"] + [f"Hb1_CBC{i}" for i in range(8)],
+                #                       colmap      = "coolwarm",
+                #                       cb_label    = "nChannels",
+                #                       vmin        = 0.0,
+                #                       vmax        = 1.0,
+                #                       outdir      = _outdir)
                     
                     
                 cmn_noise_hb0_mean_std, cmn_noise_hb0_sigma_std = get_cmn_mean_sigma_for_plotting(np.array(common_noise_hb0_mod)[:,:,0])
