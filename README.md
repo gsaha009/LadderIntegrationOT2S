@@ -65,83 +65,82 @@ TB2SLadders__pos_1__TB2S_Ladder_minus_6CP_9__pos_2__TB2S_Ladder_plus_5CP_4__+15C
 │   │   │   ├── configPostInt.yaml
 │   │   │   └── configPreInt.yaml
 │   │   └── Results
-│   │       └── version_2026-10-03_23_01_28
-│   │           ├── Files
-│   │           │   ├── TB2S_Ladder__pos_1__minus_6CP_9.root
-│   │           │   ├── TB2S_Ladder__pos_1__minus_6CP_9__grade.csv
-│   │           │   └── TB2S_Ladder__pos_1__minus_6CP_9__preint_postint_diff.csv
-│   │           └── Plots
-│   │               ├── Plot_BrokenChannels_hybrid0_allModules_compare.png
-│   │               ├── Plot_BrokenChannels_hybrid1_allModules_compare.png
-│   │               ├── Plot_CMN_frac_module_compare.png
+│   │       ├── Files
+│   │       │   ├── TB2S_Ladder__pos_1__minus_6CP_9.root
+│   │       │   ├── TB2S_Ladder__pos_1__minus_6CP_9__grade.csv
+│   │       │   └── TB2S_Ladder__pos_1__minus_6CP_9__preint_postint_diff.csv
+│   │       └── Plots
+│   │           ├── Plot_BrokenChannels_hybrid0_allModules_compare.png
+│   │           ├── Plot_BrokenChannels_hybrid1_allModules_compare.png
+│   │           ├── Plot_CMN_frac_module_compare.png
+│   │           ├── ...
+│   │           ├── PostInt__Pos_1__minus_6CP_9
+│   │           │   ├── 2S_18_5_BRN-01001
+│   │           │   │   ├── CBCLevel
+│   │           │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   │   ├── Hist_DelayVsThr_Hybrid1_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   │   ├── ...
+│   │           │   │   │   └── SCurve_2S_18_5_BRN-01001.png
+│   │           │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   ├── LpGBT_EyeOpening.png
+│   │           │   │   ├── ...
+│   │           │   │   ├── Plot_StripNoise_bothHybrids_TopSensor_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   └── VTRx_LightYeildScan.png
+│   │           │   ├── 2S_18_6_NCP-10003
+│   │           │   │   ├── CBCLevel
+│   │           │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10003_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   │   ├── ...
+│   │           │   │   │   └── SCurve_2S_18_6_NCP-10003.png
+│   │           │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10003_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   ├── LpGBT_EyeOpening.png
+│   │           │   │   ├── ...
+│   │           │   │   └── VTRx_LightYeildScan.png
+│   │           │   ├── 2S_18_6_NCP-10006
+│   │           │   │   ├── CBCLevel
+│   │           │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10006_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   │   ├── Hist_DelayVsThr_Hybrid1_2S_18_6_NCP-10006_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   │   ├── ...
+│   │           │   │   │   └── SCurve_2S_18_6_NCP-10006.png
+│   │           │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10006_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   ├── LpGBT_EyeOpening.png
+│   │           │   │   ├── ...
+│   │           │   │   └── VTRx_LightYeildScan.png
+│   │           │   ├── ...
+│   │           │   ├── 2S_18_6_NCP-10023
+│   │           │   │   ├── CBCLevel
+│   │           │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10023_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   │   ├── ...
+│   │           │   │   │   └── SCurve_2S_18_6_NCP-10023.png
+│   │           │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10023_PostInt__Pos_1__minus_6CP_9.png
+│   │           │   │   ├── LpGBT_EyeOpening.png
+│   │           │   │   ├── ...
+│   │           │   │   └── VTRx_LightYeildScan.png
+│   │           │   ├── Eye_Opening_Scan_Pow_0p33.png
+│   │           │   ├── Eye_Opening_Scan_Pow_0p67.png
+│   │           │   ├── ...
+│   │           │   ├── Sensor_Temp_OGs.png
+│   │           │   └── VTRx_LightYield_Ladder.png
+│   │           └── PreInt__Pos_1__minus_6CP_9
+│   │               ├── 2S_18_5_BRN-01001
+│   │               │   ├── CBCLevel
+│   │               │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_5_BRN-01001_PreInt__Pos_1__minus_6CP_9.png
+│   │               │   │   ├── ...
+│   │               │   │   └── SCurve_2S_18_5_BRN-01001.png
+│   │               │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_5_BRN-01001_PreInt__Pos_1__minus_6CP_9.png
+│   │               │   ├── ...
+│   │               │   └── VTRx_LightYeildScan.png
+│   │               ├── 2S_18_6_NCP-10023
+│   │               │   ├── CBCLevel
+│   │               │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10023_PreInt__Pos_1__minus_6CP_9.png
+│   │               │   │   ├── ...
+│   │               │   │   └── SCurve_2S_18_6_NCP-10023.png
+│   │               │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10023_PreInt__Pos_1__minus_6CP_9.png
+│   │               │   ├── ...
+│   │               │   └── VTRx_LightYeildScan.png
+│   │               ├── Eye_Opening_Scan_Pow_0p33.png
 │   │               ├── ...
-│   │               ├── PostInt__Pos_1__minus_6CP_9
-│   │               │   ├── 2S_18_5_BRN-01001
-│   │               │   │   ├── CBCLevel
-│   │               │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   │   ├── Hist_DelayVsThr_Hybrid1_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   │   ├── ...
-│   │               │   │   │   └── SCurve_2S_18_5_BRN-01001.png
-│   │               │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   ├── LpGBT_EyeOpening.png
-│   │               │   │   ├── ...
-│   │               │   │   ├── Plot_StripNoise_bothHybrids_TopSensor_2S_18_5_BRN-01001_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   └── VTRx_LightYeildScan.png
-│   │               │   ├── 2S_18_6_NCP-10003
-│   │               │   │   ├── CBCLevel
-│   │               │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10003_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   │   ├── ...
-│   │               │   │   │   └── SCurve_2S_18_6_NCP-10003.png
-│   │               │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10003_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   ├── LpGBT_EyeOpening.png
-│   │               │   │   ├── ...
-│   │               │   │   └── VTRx_LightYeildScan.png
-│   │               │   ├── 2S_18_6_NCP-10006
-│   │               │   │   ├── CBCLevel
-│   │               │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10006_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   │   ├── Hist_DelayVsThr_Hybrid1_2S_18_6_NCP-10006_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   │   ├── ...
-│   │               │   │   │   └── SCurve_2S_18_6_NCP-10006.png
-│   │               │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10006_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   ├── LpGBT_EyeOpening.png
-│   │               │   │   ├── ...
-│   │               │   │   └── VTRx_LightYeildScan.png
-│   │               │   ├── ...
-│   │               │   ├── 2S_18_6_NCP-10023
-│   │               │   │   ├── CBCLevel
-│   │               │   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10023_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   │   ├── ...
-│   │               │   │   │   └── SCurve_2S_18_6_NCP-10023.png
-│   │               │   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10023_PostInt__Pos_1__minus_6CP_9.png
-│   │               │   │   ├── LpGBT_EyeOpening.png
-│   │               │   │   ├── ...
-│   │               │   │   └── VTRx_LightYeildScan.png
-│   │               │   ├── Eye_Opening_Scan_Pow_0p33.png
-│   │               │   ├── Eye_Opening_Scan_Pow_0p67.png
-│   │               │   ├── ...
-│   │               │   ├── Sensor_Temp_OGs.png
-│   │               │   └── VTRx_LightYield_Ladder.png
-│   │               └── PreInt__Pos_1__minus_6CP_9
-│   │                   ├── 2S_18_5_BRN-01001
-│   │                   │   ├── CBCLevel
-│   │                   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_5_BRN-01001_PreInt__Pos_1__minus_6CP_9.png
-│   │                   │   │   ├── ...
-│   │                   │   │   └── SCurve_2S_18_5_BRN-01001.png
-│   │                   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_5_BRN-01001_PreInt__Pos_1__minus_6CP_9.png
-│   │                   │   ├── ...
-│   │                   │   └── VTRx_LightYeildScan.png
-│   │                   ├── 2S_18_6_NCP-10023
-│   │                   │   ├── CBCLevel
-│   │                   │   │   ├── Hist_DelayVsThr_Hybrid0_2S_18_6_NCP-10023_PreInt__Pos_1__minus_6CP_9.png
-│   │                   │   │   ├── ...
-│   │                   │   │   └── SCurve_2S_18_6_NCP-10023.png
-│   │                   │   ├── Hist_StripNoise_bothHybrids_bothSensors_2S_18_6_NCP-10023_PreInt__Pos_1__minus_6CP_9.png
-│   │                   │   ├── ...
-│   │                   │   └── VTRx_LightYeildScan.png
-│   │                   ├── Eye_Opening_Scan_Pow_0p33.png
-│   │                   ├── ...
-│   │                   ├── Sensor_Temp_OGs.png
-│   │                   └── VTRx_LightYield_Ladder.png
+│   │               ├── Sensor_Temp_OGs.png
+│   │               └── VTRx_LightYield_Ladder.png
 │   ├── ROOTfilesForDCA
 │   │   ├── Configs
 │   │   │   └── config_minus_6CP_9.yaml
@@ -161,14 +160,13 @@ TB2SLadders__pos_1__TB2S_Ladder_minus_6CP_9__pos_2__TB2S_Ladder_plus_5CP_4__+15C
 │   │   │   ├── configPostInt.yaml
 │   │   │   └── configPreInt.yaml
 │   │   └── Results
-│   │       └── version_2026-10-03_23_01_28
-│   │           ├── Files
-│   │           │   ├── TB2S_Ladder__pos_2__plus_5CP_4.root
-│   │           │   ├── TB2S_Ladder__pos_2__plus_5CP_4__grade.csv
-│   │           │   └── TB2S_Ladder__pos_2__plus_5CP_4__preint_postint_diff.csv
-│   │           └── Plots
-│   │               ├── Plot_BrokenChannels_hybrid0_allModules_compare.png
-│   │               ...
+│   │       ├── Files
+│   │       │   ├── TB2S_Ladder__pos_2__plus_5CP_4.root
+│   │       │   ├── TB2S_Ladder__pos_2__plus_5CP_4__grade.csv
+│   │       │   └── TB2S_Ladder__pos_2__plus_5CP_4__preint_postint_diff.csv
+│   │       └── Plots
+│   │           ├── Plot_BrokenChannels_hybrid0_allModules_compare.png
+│   │           ...
 └── TB2SLadders__pos_1__TB2S_Ladder_minus_6CP_9__pos_2__TB2S_Ladder_plus_5CP_4__+15C__2SfullTestAnalysis__2026-10-03_23_01_28.log
 
 ```

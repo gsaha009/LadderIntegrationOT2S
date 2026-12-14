@@ -354,7 +354,7 @@ def main():
                         type=str,
                         required=False,
                         default="",
-                        help="extra tag to be added at the end of output folder name, if none, datetime will be added")
+                        help=argparse.SUPPRESS)
 
     
     
@@ -616,14 +616,7 @@ def main():
             if not os.path.isdir(outdir):
                 os.mkdir(outdir)
             
-            outdir_tag = f"v_{dttag}" if args.tag == "" else f"v_{args.tag}"
-            outdir = f"{outdir}/{outdir_tag}"
-            logger.warning(f"Results dir : {outdir}")
-            if os.path.isdir(outdir):
-                logger.warning(f"{outdir} found")
-            else:
-                os.mkdir(outdir)
-        
+            logger.info(f"Results directory {outdir}")
 
             config = deep_merge(copy.deepcopy(config), copy.deepcopy(config_hnames))
             
