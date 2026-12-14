@@ -302,7 +302,7 @@ def main():
                         '--potato_path',
                         type=str,
                         required=False,
-                        default="/home/to/potato",
+                        default="/home/xtaldaq/cms/POTATO/potato",
                         help="POTATO installation directory")
     parser.add_argument('-t',
                         '--tag',
