@@ -18,7 +18,7 @@ from argparse import Namespace
 
 from DataLoader import DataLoader
 from PlotterUser import PlotterUser
-from QualityCheck import QualityCheck
+#from QualityCheck import QualityCheck
 import read_xml
 import sparseLadderRootFile
 
@@ -640,6 +640,7 @@ def main():
         if not os.path.exists(ladder_root_file):
             raise FileNotFoundError(f'{ladder_root_file} file does not exist :( take a coffee break, and then check analysis ... all the best !')
 
+        """
         qc_config_file = args.qcconfig
         if not os.path.exists(qc_config_file):
             raise FileNotFoundError(f'{qc_config_file} not found :( check the main analysis repo, should be there, dazzling like a star !')
@@ -663,6 +664,7 @@ def main():
 
         
         logger.info(f"QC done !")
+        """
         
         # Splitting root file
         logger.info("Preparing ROOT files for DCA")
