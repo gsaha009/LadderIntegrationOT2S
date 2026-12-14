@@ -82,7 +82,7 @@ def main():
         combined = combine_reports(input_dir, map_path)
         if output.resolve().parent == input_dir and output.exists():
             raise ValueError("Choose an output path that does not overwrite an input YAML")
-        output.write_text(yaml.safe_dump(combined, sort_keys=False), encoding="utf-8")
+        output.write_text(yaml.safe_dump(combined, sort_keys=False, default_flow_style=None), encoding="utf-8")
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
         parser.error(str(error))
     print(f"Wrote {output}")
