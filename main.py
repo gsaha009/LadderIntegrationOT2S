@@ -116,7 +116,7 @@ def looksLikePotatoConvertedFile(fname):
         return True
 
     
-def run_potato(src_path, potato_dropbox_path, out_ladder_path, stage):
+def run_potato(src_path, potato_path, out_ladder_path, stage):
     """Run POTATO for one ladder and save Grader and Analyzer XML files under PreInt or PostInt."""
     stages = {'preint': 'PreInt', 'postint': 'PostInt'}
     if stage.lower() not in stages:
@@ -131,17 +131,15 @@ def run_potato(src_path, potato_dropbox_path, out_ladder_path, stage):
         raise RuntimeError(f'Expected 12 POTATO compatible ROOT files, found {len(roots)} in {src_path}')
 
     # Example POTATO working directory
-    # /home/xtaldaq/cms/POTATO/potato/data/LocalFiles/
+    # /home/to/potato/data/LocalFiles/
     # DropBox, Grader, and Analyzer are cleared for each run.
-    dropbox = Path(potato_dropbox_path).absolute()
-    local = dropbox.parent
+    potato = Path(potato_path).absolute()
+    local = potato / "data" / "LocalFiles"
+    dropbox = local / "DropBox"
     grader = local / 'Grader'
     analyzer = local / 'Analyzer'
-    potato = local.parent.parent
 
     # Validate the installation before clearing any shared files.
-    if dropbox.parts[-3:] != ('data', 'LocalFiles', 'DropBox'):
-        raise ValueError(f'Expected a POTATO data/LocalFiles/DropBox path, got {dropbox}')
     for directory in (dropbox, grader, analyzer):
         if directory.is_symlink() or not directory.is_dir():
             raise ValueError(f'Expected a real POTATO working directory at {directory}')
@@ -300,12 +298,12 @@ def main():
                         required=False,
                         default="/home/xtaldaq/cms/assembly-software/integration/static/testresults",
                         help="OutputdirBase")
-    parser.add_argument('-potatodropbox',
-                        '--potato_dropbox_path',
+    parser.add_argument('-potato',
+                        '--potato_path',
                         type=str,
                         required=False,
-                        default="/home/xtaldaq/cms/POTATO/potato/data/LocalFiles/DropBox",
-                        help="Potato DropBox Path")
+                        default="/home/to/potato",
+                        help="POTATO installation directory")
     parser.add_argument('-t',
                         '--tag',
                         type=str,
@@ -739,7 +737,7 @@ def main():
         #### ----------- to do --------------- ###
         # Copy the POTATO compatiable files to potato/data/LocalFiles/DropBox folder
         run_potato(Path(split_output_path) / 'PotatoCompatible',
-                   args.potato_dropbox_path, out_ladder_path, stage='PostInt')
+                   args.potato_path, out_ladder_path, stage='PostInt')
 
         # If preInt results are available, do the same
         # Run Potato here on the POTATO compatiable ROOT files
