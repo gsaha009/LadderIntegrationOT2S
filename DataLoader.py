@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from datetime import datetime
 import numpy as np
@@ -596,6 +597,35 @@ class DataLoader:
 
 
 
+    @staticmethod
+    def __find_module_location(root_ptr, root_file, preferred_og):
+        detector = root_ptr.GetDirectory("Detector")
+        locations = []
+        if detector:
+            for board_key in detector.GetListOfKeys():
+                board_match = re.fullmatch(r"Board_(\d+)", board_key.GetName())
+                board = detector.GetDirectory(board_key.GetName()) if board_match else None
+                if not board:
+                    continue
+                for group_key in board.GetListOfKeys():
+                    group_match = re.fullmatch(r"OpticalGroup_(\d+)", group_key.GetName())
+                    group = board.GetDirectory(group_key.GetName()) if group_match else None
+                    if not group:
+                        continue
+                    og = int(group_match[1])
+                    if group.GetDirectory(f"Hybrid_{2 * og}") and group.GetDirectory(f"Hybrid_{2 * og + 1}"):
+                        locations.append((int(board_match[1]), og))
+
+        if len(locations) == 1:
+            return locations[0]
+        if not locations:
+            raise RuntimeError(f"No optical group with both hybrids under Detector in {root_file}")
+
+        preferred = [location for location in locations if location[1] == preferred_og]
+        if len(preferred) == 1:
+            return preferred[0]
+        raise RuntimeError(f"Ambiguous module location in {root_file}: {locations}")
+
     def __get_data_for_kira(self, nboards, nopticals, root_file_info):
         main_noise_dict = {}
 
@@ -608,7 +638,6 @@ class DataLoader:
             logger.info(f"==> ROOT File : {root_file}")
             dqm_file = file_dict["tfile_dqm"]
             logger.info(f"==> DQM ROOT File : {dqm_file}")
-            root_ptr = ROOT.TFile(root_file, "r")
             if dqm_file == root_file:
                 logger.info(f"extracting environment temp : looks like files from DB")
                 from_db = True
@@ -618,129 +647,126 @@ class DataLoader:
             root_ptr = ROOT.TFile(root_file, "r")
             dqm_ptr  = ROOT.TFile(dqm_file, "r")
                 
-            # Iterating over nboards
-            for ibrd in range(nboards):
-                logger.info(f"BeBoard : {ibrd}")
-                iopt = file_dict["og"]
-                logger.info(f"Optical Group : {iopt}")
-                module_tag = mod_key
+            ibrd, iopt = self.__find_module_location(root_ptr, root_file, file_dict.get("og"))
+            logger.info(f"BeBoard : {ibrd}, Optical Group : {iopt}")
+            module_tag = mod_key
 
-                main_noise_dict[module_tag] = {}
-                            
-                if self.testinfo.get("check_sensor_temperature") == True:
-                    # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
-                    #              Sensor Temperature and timestamps from DQM ROOT file               #
-                    # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
-                    dqm_dir = f"Detector/Board_{ibrd}/OpticalGroup_{iopt}"
-                    print(dqm_dir)
-                    #graph_temp = None
-                    graph_temp_name = ""
-                    print(f"from database: {from_db}")
-                    if not from_db:
-                        graph_temp_name = f"{dqm_dir}/D_B({ibrd})_LpGBT_DQM_SensorTemp_OpticalGroup({iopt})"
-                        print(graph_temp_name)
-                        #graph_temp = dqm_ptr.Get(graph_temp_name)
-                    else :
-                        #graph_temp = dqm_ptr.Get("Monitor/ENV_Temperature")
-                        #if not isinstance(graph_temp, ROOT.TGraph):
-                        #    graph_temp = dqm_ptr.Get("Monitor/ENV_temperature")
-                        graph_temp_name = f"MonitorDQM/{dqm_dir}/D_B({ibrd})_LpGBT_DQM_SensorTemp_OpticalGroup({iopt})"
-                        print(graph_temp_name)
-                        #graph_temp = dqm_ptr.Get(f"MonitorDQM/{dqm_dir}/D_B({ibrd})_LpGBT_DQM_SensorTemp_OpticalGroup({iopt})")
+            main_noise_dict[module_tag] = {}
 
-                    graph_temp = dqm_ptr.Get(graph_temp_name)
-                    if not isinstance(graph_temp, ROOT.TGraph):
-                        raise RuntimeError("SensorTemp is not a Graph. Check again!")
-                        
-                    #from IPython import embed; embed()
-                            
-                    get_point_x = lambda graph_temp : [graph_temp.GetPointX(i) for i in range(graph_temp.GetN())]
-                    get_point_y = lambda graph_temp : [graph_temp.GetPointY(i) for i in range(graph_temp.GetN())]
-                    time_stamps  = get_point_x(graph_temp)
-                    sensor_temps = get_point_y(graph_temp)
-                    
-                    # Save the timestamp & temp in the dict
-                    main_noise_dict[module_tag].update({"time_stamps" : self.__format_datetime(time_stamps)})
-                    main_noise_dict[module_tag].update({"sensor_temps": sensor_temps})
-                else:
-                    logger.warning("skip checking sensor temperature data")
-                            
+            if self.testinfo.get("check_sensor_temperature") == True:
                 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
-                #              Channel/STrip noise from the main results ROOT file                #
+                #              Sensor Temperature and timestamps from DQM ROOT file               #
                 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
-                strip_noise_dict = self.__prepare_noise_data(root_ptr,
-                                                             ibrd,
-                                                             iopt,
-                                                             hname_hb=self.fileinfo['strip_noise_hname_hybrid_level'],
-                                                             hname_hb_bot=self.fileinfo['strip_noise_hname_hybrid_level_bottom'],
-                                                             hname_hb_top=self.fileinfo['strip_noise_hname_hybrid_level_top'],
-                                                             hname_cbc=self.fileinfo['strip_noise_hname_chip_level'],
-                                                             hname_cbc_bot=self.fileinfo['strip_noise_hname_chip_level_bottom'],
-                                                             hname_cbc_top=self.fileinfo['strip_noise_hname_chip_level_top'],
-                                                             cbc_level=True,
-                                                             noise_type="strip")
-                
-                main_noise_dict[module_tag].update(strip_noise_dict)
-                        
-                # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
-                #                Common mode noise from the main results ROOT file                #
-                # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
-                if self.testinfo.get("check_common_noise") == True:
-                    common_noise_dict = self.__prepare_noise_data(root_ptr,
-                                                                  ibrd,
-                                                                  iopt,
-                                                                  hname_mod=self.fileinfo['common_noise_hname_module_level'],
-                                                                  hname_mod_bot=self.fileinfo['common_noise_hname_module_level_bottom'],
-                                                                  hname_mod_top=self.fileinfo['common_noise_hname_module_level_top'],
-                                                                  hname_hb=self.fileinfo['common_noise_hname_hybrid_level'],
-                                                                  hname_hb_bot=self.fileinfo['common_noise_hname_hybrid_level_bottom'],
-                                                                  hname_hb_top=self.fileinfo['common_noise_hname_hybrid_level_top'],
-                                                                  hname_cbc=self.fileinfo['common_noise_hname_chip_level'],
-                                                                  hname_cbc_bot=self.fileinfo['common_noise_hname_chip_level_bottom'],
-                                                                  hname_cbc_top=self.fileinfo['common_noise_hname_chip_level_top'],
-                                                                  cbc_level=True,
-                                                                  noise_type="common")
-                    
-                    main_noise_dict[module_tag].update(common_noise_dict)
+                dqm_dir = f"Detector/Board_{ibrd}/OpticalGroup_{iopt}"
+                print(dqm_dir)
+                #graph_temp = None
+                graph_temp_name = ""
+                print(f"from database: {from_db}")
+                if not from_db:
+                    graph_temp_name = f"{dqm_dir}/D_B({ibrd})_LpGBT_DQM_SensorTemp_OpticalGroup({iopt})"
+                    print(graph_temp_name)
+                    #graph_temp = dqm_ptr.Get(graph_temp_name)
+                else :
+                    #graph_temp = dqm_ptr.Get("Monitor/ENV_Temperature")
+                    #if not isinstance(graph_temp, ROOT.TGraph):
+                    #    graph_temp = dqm_ptr.Get("Monitor/ENV_temperature")
+                    graph_temp_name = f"MonitorDQM/{dqm_dir}/D_B({ibrd})_LpGBT_DQM_SensorTemp_OpticalGroup({iopt})"
+                    print(graph_temp_name)
+                    #graph_temp = dqm_ptr.Get(f"MonitorDQM/{dqm_dir}/D_B({ibrd})_LpGBT_DQM_SensorTemp_OpticalGroup({iopt})")
 
-                    if self.testinfo.get("fit_simultaneous_common_noise") == True:
-                        common_3sigma_noise_dict = self.__prepare_noise_data(root_ptr,
-                                                                             ibrd,
-                                                                             iopt,
-                                                                             hname_mod=self.fileinfo['common_noise_3sigma_hname_module_level'],
-                                                                             hname_mod_bot=self.fileinfo['common_noise_3sigma_hname_module_level_bottom'],
-                                                                             hname_mod_top=self.fileinfo['common_noise_3sigma_hname_module_level_top'],
-                                                                             hname_hb=self.fileinfo['common_noise_3sigma_hname_hybrid_level'],
-                                                                             hname_hb_bot=self.fileinfo['common_noise_3sigma_hname_hybrid_level_bottom'],
-                                                                             hname_hb_top=self.fileinfo['common_noise_3sigma_hname_hybrid_level_top'],
-                                                                             hname_cbc=self.fileinfo['common_noise_3sigma_hname_chip_level'],
-                                                                             hname_cbc_bot=self.fileinfo['common_noise_3sigma_hname_chip_level_bottom'],
-                                                                             hname_cbc_top=self.fileinfo['common_noise_3sigma_hname_chip_level_top'],
-                                                                             cbc_level=True,
-                                                                             noise_type="common_3sigma")
-                        
-                        main_noise_dict[module_tag].update(common_3sigma_noise_dict)
-                            
+                graph_temp = dqm_ptr.Get(graph_temp_name)
+                if not isinstance(graph_temp, ROOT.TGraph):
+                    raise RuntimeError("SensorTemp is not a Graph. Check again!")
 
-                if self.testinfo.get("check_pedestal") == True:
-                    pede_dict = self.__prepare_pede_data(root_ptr,
+                #from IPython import embed; embed()
+
+                get_point_x = lambda graph_temp : [graph_temp.GetPointX(i) for i in range(graph_temp.GetN())]
+                get_point_y = lambda graph_temp : [graph_temp.GetPointY(i) for i in range(graph_temp.GetN())]
+                time_stamps  = get_point_x(graph_temp)
+                sensor_temps = get_point_y(graph_temp)
+
+                # Save the timestamp & temp in the dict
+                main_noise_dict[module_tag].update({"time_stamps" : self.__format_datetime(time_stamps)})
+                main_noise_dict[module_tag].update({"sensor_temps": sensor_temps})
+            else:
+                logger.warning("skip checking sensor temperature data")
+
+            # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
+            #              Channel/STrip noise from the main results ROOT file                #
+            # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
+            strip_noise_dict = self.__prepare_noise_data(root_ptr,
                                                          ibrd,
                                                          iopt,
-                                                         hname_cbc=self.fileinfo['pede_hname_chip_level'])
-                    main_noise_dict[module_tag].update(pede_dict)
-                else:
-                    logger.info("skip checking pedestal info")
-                    
-                    
-                if self.testinfo.get("check_extra") == True:
-                    extra_dict = self.__get_extra_info(root_ptr,
-                                                       ibrd,
-                                                       iopt)
-                    main_noise_dict[module_tag].update(extra_dict)
-                else:
-                    logger.info("skip checking extra info, like S-Curve, LightYieldScans, BERT etc.")
+                                                         hname_hb=self.fileinfo['strip_noise_hname_hybrid_level'],
+                                                         hname_hb_bot=self.fileinfo['strip_noise_hname_hybrid_level_bottom'],
+                                                         hname_hb_top=self.fileinfo['strip_noise_hname_hybrid_level_top'],
+                                                         hname_cbc=self.fileinfo['strip_noise_hname_chip_level'],
+                                                         hname_cbc_bot=self.fileinfo['strip_noise_hname_chip_level_bottom'],
+                                                         hname_cbc_top=self.fileinfo['strip_noise_hname_chip_level_top'],
+                                                         cbc_level=True,
+                                                         noise_type="strip")
 
-                            
+            main_noise_dict[module_tag].update(strip_noise_dict)
+
+            # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
+            #                Common mode noise from the main results ROOT file                #
+            # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ #
+            if self.testinfo.get("check_common_noise") == True:
+                common_noise_dict = self.__prepare_noise_data(root_ptr,
+                                                              ibrd,
+                                                              iopt,
+                                                              hname_mod=self.fileinfo['common_noise_hname_module_level'],
+                                                              hname_mod_bot=self.fileinfo['common_noise_hname_module_level_bottom'],
+                                                              hname_mod_top=self.fileinfo['common_noise_hname_module_level_top'],
+                                                              hname_hb=self.fileinfo['common_noise_hname_hybrid_level'],
+                                                              hname_hb_bot=self.fileinfo['common_noise_hname_hybrid_level_bottom'],
+                                                              hname_hb_top=self.fileinfo['common_noise_hname_hybrid_level_top'],
+                                                              hname_cbc=self.fileinfo['common_noise_hname_chip_level'],
+                                                              hname_cbc_bot=self.fileinfo['common_noise_hname_chip_level_bottom'],
+                                                              hname_cbc_top=self.fileinfo['common_noise_hname_chip_level_top'],
+                                                              cbc_level=True,
+                                                              noise_type="common")
+
+                main_noise_dict[module_tag].update(common_noise_dict)
+
+                if self.testinfo.get("fit_simultaneous_common_noise") == True:
+                    common_3sigma_noise_dict = self.__prepare_noise_data(root_ptr,
+                                                                         ibrd,
+                                                                         iopt,
+                                                                         hname_mod=self.fileinfo['common_noise_3sigma_hname_module_level'],
+                                                                         hname_mod_bot=self.fileinfo['common_noise_3sigma_hname_module_level_bottom'],
+                                                                         hname_mod_top=self.fileinfo['common_noise_3sigma_hname_module_level_top'],
+                                                                         hname_hb=self.fileinfo['common_noise_3sigma_hname_hybrid_level'],
+                                                                         hname_hb_bot=self.fileinfo['common_noise_3sigma_hname_hybrid_level_bottom'],
+                                                                         hname_hb_top=self.fileinfo['common_noise_3sigma_hname_hybrid_level_top'],
+                                                                         hname_cbc=self.fileinfo['common_noise_3sigma_hname_chip_level'],
+                                                                         hname_cbc_bot=self.fileinfo['common_noise_3sigma_hname_chip_level_bottom'],
+                                                                         hname_cbc_top=self.fileinfo['common_noise_3sigma_hname_chip_level_top'],
+                                                                         cbc_level=True,
+                                                                         noise_type="common_3sigma")
+
+                    main_noise_dict[module_tag].update(common_3sigma_noise_dict)
+
+
+            if self.testinfo.get("check_pedestal") == True:
+                pede_dict = self.__prepare_pede_data(root_ptr,
+                                                     ibrd,
+                                                     iopt,
+                                                     hname_cbc=self.fileinfo['pede_hname_chip_level'])
+                main_noise_dict[module_tag].update(pede_dict)
+            else:
+                logger.info("skip checking pedestal info")
+
+
+            if self.testinfo.get("check_extra") == True:
+                extra_dict = self.__get_extra_info(root_ptr,
+                                                   ibrd,
+                                                   iopt)
+                main_noise_dict[module_tag].update(extra_dict)
+            else:
+                logger.info("skip checking extra info, like S-Curve, LightYieldScans, BERT etc.")
+
+
         return main_noise_dict
 
 
