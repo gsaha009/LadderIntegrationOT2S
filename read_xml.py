@@ -182,7 +182,7 @@ def export_modules(analysis_dir, grader_dir, output_dir):
     return write_module_yamls(pair_module_reports(analysis_dir, grader_dir), output_dir)
 
 
-def export_combined_modules(results_dir):
+def export_combined_modules(results_dir, *, include_preint=True):
     """Write PostInt and any matching PreInt reports to CombinedYamls."""
     post = results_dir / "PostInt"
     post_reports = pair_module_reports(post / "Analyzer", post / "Grader")
@@ -193,7 +193,7 @@ def export_combined_modules(results_dir):
     pre_analyzer = pre / "Analyzer"
     pre_grader = pre / "Grader"
     pre_reports = {}
-    if any(pre_analyzer.glob("*.xml")) or any(pre_grader.glob("*.xml")):
+    if include_preint and (any(pre_analyzer.glob("*.xml")) or any(pre_grader.glob("*.xml"))):
         pre_reports = pair_module_reports(pre_analyzer, pre_grader)
         extra = pre_reports.keys() - post_reports.keys()
         if extra:

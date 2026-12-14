@@ -116,7 +116,45 @@ def looksLikePotatoConvertedFile(fname):
         return True
 
     
-def run_potato(src_path, potato_path, out_ladder_path, stage):
+def find_preint_roots(results_dir, map_path, data_og, logger):
+    """Find one POTATO-compatible PreInt ROOT file for each module in the ladder map."""
+    try:
+        with map_path.open(encoding='utf-8') as stream:
+            og_map = json.load(stream)
+        if not isinstance(og_map, dict):
+            raise ValueError('expected an optical-group mapping')
+        mapped_modules = {og: entry['ModuleId'] for og, entry in og_map.items()}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        logger.warning(f'Skipping PreInt comparison for {map_path.stem}: {error}')
+        return {}
+
+    if mapped_modules != data_og or len(set(data_og.values())) != 12:
+        logger.warning(f'Skipping PreInt comparison for {map_path.stem}: expected 12 modules matching the ladder optical groups')
+        return {}
+
+    roots = {}
+    missing = []
+    for module_id in mapped_modules.values():
+        # Accept a flat shared directory or an existing per-module subdirectory.
+        candidates = [
+            path
+            for folder in (results_dir, results_dir / module_id)
+            for path in folder.glob(f'{module_id}_*.root')
+            if path.is_file() and looksLikePotatoConvertedFile(path.name)
+        ]
+        if candidates:
+            # The timestamp follows the module ID in the converted filename.
+            roots[module_id] = max(candidates, key=lambda path: path.name)
+        else:
+            missing.append(module_id)
+
+    if missing:
+        logger.warning(f'Skipping PreInt comparison for {map_path.stem}: missing compatible ROOT files in {results_dir} for {", ".join(missing)}')
+        return {}
+    return roots
+
+
+def run_potato(src_path, potato_path, out_ladder_path, stage, *, root_files=None, include_preint=True):
     """Run POTATO for one ladder and save Grader and Analyzer XML files under PreInt or PostInt."""
     stages = {'preint': 'PreInt', 'postint': 'PostInt'}
     if stage.lower() not in stages:
@@ -124,7 +162,8 @@ def run_potato(src_path, potato_path, out_ladder_path, stage):
     logger = logging.getLogger("main")
     # Example PostInt ROOT input
     # Pos_1__TB2S_Ladder_minus_6CP_9/ROOTfilesForDCA/Results/PotatoCompatible/*.root
-    roots = sorted(f for f in Path(src_path).glob('*.root') if f.is_file())
+    roots = sorted(Path(path) for path in root_files) if root_files is not None else sorted(Path(src_path).glob('*.root'))
+    roots = [path for path in roots if path.is_file()]
     if not roots:
         raise FileNotFoundError(f'No POTATO compatible ROOT files found in {src_path}')
     if len(roots) != 12:
@@ -200,7 +239,7 @@ def run_potato(src_path, potato_path, out_ladder_path, stage):
         logger.info(f'Copied {len(files)} XML files to {folder}')
 
     if stage.lower() == 'postint' or (results / 'PostInt' / 'Grader').is_dir():
-        count = read_xml.export_combined_modules(results)
+        count = read_xml.export_combined_modules(results, include_preint=include_preint)
         logger.info(f'Wrote {count} combined module YAML files to {results / "CombinedYamls"}')
 
 
@@ -232,12 +271,15 @@ def main():
     #                    required=False,
     #                    default="/Users/gsaha/Work/IPHC/TrackerUpgrade/Inputs",
     #                    help="to find the Ph2ACF output dir")
-    parser.add_argument("-nopreint",
-                        #"--nocomparisonwithpreint",
-                        action = "store_false",
+    parser.add_argument("-nopreint", "--nopreint",
+                        action="store_false",
                         dest="comparisonwithpreint",
-                        #default = False,
-                        help="By default, always compare same modules, between pre and post int")    
+                        help="Skip automatic PreInt discovery and comparison")
+    parser.add_argument("--preint-results", type=Path,
+                        default=Path("/home/xtaldaq/cms/gourabscript/PreIntResults"),
+                        help="Shared directory containing PreInt ROOT files")
+    parser.add_argument("--og-map-dir", type=Path,
+                        help="Directory containing TB2S_Ladder_<ID>.json maps (default: parent of PreInt results)")
     parser.add_argument('-pft',
                         '--preintfiletype',
                         type=str,
@@ -521,38 +563,20 @@ def main():
             yaml.dump(config_dict_postInt, f2, default_flow_style=False, sort_keys=False)
         
         
+        preint_roots = {}
         if args.comparisonwithpreint:
-            logger.info("Comparison with pre-int files are ON (default)")
-            # prepare moduleID and filename dict
-            modID_PreIntFileDict = {}
-            PreIntFilePath = f'{ladder_path}/PreIntResults'
-            if not os.path.isdir(PreIntFilePath):
-                raise FileNotFoundError(f"{PreIntFilePath} not found !")
-        
-            for OG,modID in dataOG.items():
-                calib_file_ = ""
-                monitor_file_ = ""
-                PreIntFilePathMod_ = f'{PreIntFilePath}/{modID}'
-                if not os.path.isdir(PreIntFilePathMod_):
-                    raise FileNotFoundError(f"{modID} folder is found missing in {PreIntFilePath}... Check if the PreInt ROOT files downloaded from DCA !")
-                files_ = os.listdir(PreIntFilePathMod_)
-                if len(files_) > 1:
-                    calib_file_ = [file_ for file_ in files_ if file_.startswith('Results')][0]
-                    monitor_file_ = [file_ for file_ in files_ if file_.startswith('MonitorDQM')][0]
-                else:
-                    preint_file = files_[0]
-                    if not looksLikePotatoConvertedFile(preint_file):
-                        logger.warning(f'{preint_file} does not look like a potato converted file ! this preint comparison can be made optional (tbd)')
-                    calib_file_ = preint_file
-                    monitor_file_ = preint_file
-                modID_PreIntFileDict[modID] = {
-                    'og': 0,
-                    'tfile_main': f'{PreIntFilePathMod_}/{calib_file_}',
-                    'tfile_dqm': f'{PreIntFilePathMod_}/{monitor_file_}'
-                }
-            
-            
-        
+            map_dir = args.og_map_dir or args.preint_results.parent
+            map_path = map_dir / f'TB2S_Ladder_{ladid}.json'
+            preint_roots = find_preint_roots(args.preint_results, map_path, dataOG, logger)
+        compare_preint = bool(preint_roots)
+
+        if compare_preint:
+            logger.info(f'Using PreInt ROOT files for {ladder_dir}')
+            modID_PreIntFileDict = {
+                module_id: {'og': 0, 'tfile_main': str(path), 'tfile_dqm': str(path)}
+                for module_id, path in preint_roots.items()
+            }
+
             config_dict_preInt = {
                 'maintag' : f'PreInt__Pos_{ladpos}__{ladid}',
                 'ladder'  : False,
@@ -569,7 +593,7 @@ def main():
                 yaml.dump(config_dict_preInt, f1, default_flow_style=False, sort_keys=False)
 
         else:
-            logger.warning("Pre-int comparison is switched off : Not a good practice ! Check pre-int files, if all okay, do not mention -nopreint in cmd line .")
+            logger.info(f'Running PostInt only for {ladder_dir}')
                 
         # Loading ROOT files 
         # Creating yaml files and later load those files to launch plotter
@@ -577,7 +601,7 @@ def main():
         outdir = None
         data = {}
 
-        config_yamls = [f'{path_config}/configPostInt.yaml'] if not args.comparisonwithpreint else [f'{path_config}/configPreInt.yaml', f'{path_config}/configPostInt.yaml']
+        config_yamls = [f'{path_config}/configPostInt.yaml'] if not compare_preint else [f'{path_config}/configPreInt.yaml', f'{path_config}/configPostInt.yaml']
         
         for config in config_yamls:
             
@@ -634,7 +658,7 @@ def main():
                               outdirF,
                               ladpos,
                               ladid)
-        plotobj.plotEverything(compare_pre_post=args.comparisonwithpreint)
+        plotobj.plotEverything(compare_pre_post=compare_preint)
         
         logger.info("Plotting done ...")
 
@@ -648,7 +672,7 @@ def main():
         if not os.path.exists(qc_config_file):
             raise FileNotFoundError(f'{qc_config_file} not found :( check the main analysis repo, should be there, dazzling like a star !')
 
-        qcobj = QualityCheck(ladder_root_file, qc_config_file, dataOG, check_pre_post=args.comparisonwithpreint)
+        qcobj = QualityCheck(ladder_root_file, qc_config_file, dataOG, check_pre_post=compare_preint)
         grade_dict,prepostcomp_dict = qcobj.analyze()
         df_grade, df_prepost = qcobj.get_df(grade_dict, prepostcomp_dict)
 
@@ -660,7 +684,7 @@ def main():
         qcobj.plot_qc(data = df_grade,
                       outdir = summary_path)
 
-        if args.comparisonwithpreint:
+        if compare_preint:
             df_prepost.to_csv(f'{outdirF}/TB2S_Ladder__pos_{ladpos}__{ladid}__preint_postint_diff.csv')
             qcobj.plot_prepost(data = df_prepost,
                                outdir = summary_path)
@@ -742,7 +766,10 @@ def main():
         #### ----------- to do --------------- ###
         # Copy the POTATO compatiable files to potato/data/LocalFiles/DropBox folder
         run_potato(Path(split_output_path) / 'PotatoCompatible',
-                   args.potato_path, out_ladder_path, stage='PostInt')
+                   args.potato_path, out_ladder_path, stage='PostInt', include_preint=False)
+        if compare_preint:
+            run_potato(args.preint_results, args.potato_path, out_ladder_path,
+                       stage='PreInt', root_files=preint_roots.values())
 
         # If preInt results are available, do the same
         # Run Potato here on the POTATO compatiable ROOT files
