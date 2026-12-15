@@ -5,7 +5,7 @@ import json
 from plot_ladder_grades import group_features
 
 
-def write_grades_json(combined, plots_dir, output_path):
+def write_grades_json(combined, plots_dir, output_path, module_ids):
     post_groups = group_features(combined["PostInt"]["GRADE"])
     pre_groups = group_features((combined.get("PreInt") or {}).get("GRADE", {}))
     tests = []
@@ -20,12 +20,13 @@ def write_grades_json(combined, plots_dir, output_path):
                 previous = pre[og] if pre is not None else None
                 modules.append({
                     "optical_group": og,
+                    "module_id": module_ids[og],
                     "status": grade if previous is None else f"{previous} -> {grade}",
-                    "plot_1": "",
                 })
             tests.append({
                 "test_id": feature,
                 "plot_1": str(plot.resolve()) if plot.is_file() else "",
                 "modules": modules,
+                "group": group,
             })
     output_path.write_text(json.dumps(tests, indent=2) + "\n", encoding="utf-8")

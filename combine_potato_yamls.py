@@ -28,8 +28,8 @@ def collect_fields(reports, path=()):
     }
 
 
-def combine_reports(input_dir, map_path):
-    """Return reports whose every measurement list is ordered OG 0 through OG 11."""
+def read_module_ids(map_path):
+    """Read module IDs in OG 0 through OG 11 order."""
     with map_path.open(encoding="utf-8") as stream:
         og_map = json.load(stream)
     # Explicit numeric lookup preserves OG order regardless of JSON or filename order.
@@ -44,6 +44,12 @@ def combine_reports(input_dir, map_path):
     ) or len(set(module_ids)) != 12:
         raise ValueError("Expected 12 distinct module IDs suitable for YAML filenames")
 
+    return module_ids
+
+
+def combine_reports(input_dir, map_path):
+    """Return reports whose every measurement list is ordered OG 0 through OG 11."""
+    module_ids = read_module_ids(map_path)
     reports = []
     for module_id in module_ids:
         path = input_dir / f"{module_id}.yaml"

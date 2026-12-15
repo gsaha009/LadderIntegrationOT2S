@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from combine_potato_yamls import read_module_ids
+
 
 def analysis_fields(node, path=()):
     if not isinstance(node, dict):
@@ -51,7 +53,7 @@ def feature_plot(path, plots_dir):
     return str(plot.resolve()) if plot.is_file() else ""
 
 
-def export_analysis(combined, plots_dir=None):
+def export_analysis(combined, plots_dir, module_ids):
     if not isinstance(combined, dict):
         raise ValueError("Expected a mapping containing integration stages")
     fields = {}
@@ -71,6 +73,7 @@ def export_analysis(combined, plots_dir=None):
             status, difference = compare_values(pre, post)
             modules.append({
                 "optical_group": og,
+                "module_id": module_ids[og],
                 "status": status,
                 "preint": pre if pre is None or math.isfinite(pre) else None,
                 "postint": post if post is None or math.isfinite(post) else None,
@@ -79,14 +82,15 @@ def export_analysis(combined, plots_dir=None):
             })
         results.append({
             "test_id": path[-1],
+            "group": path[-2],
             "plot_1": feature_plot(path, plots_dir),
             "modules": modules,
         })
     return results
 
 
-def write_analyzer_json(combined, plots_dir, output):
-    results = export_analysis(combined, plots_dir)
+def write_analyzer_json(combined, plots_dir, output, module_ids):
+    results = export_analysis(combined, plots_dir, module_ids)
     document = json.dumps(results, indent=2, allow_nan=False)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document + "\n", encoding="utf-8")
@@ -96,6 +100,7 @@ def write_analyzer_json(combined, plots_dir, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="LadderCombined.yaml path")
+    parser.add_argument("--og-map-dir", type=Path, required=True, help="Directory containing the ladder JSON maps")
     parser.add_argument("--plots-dir", type=Path,
                         help="Output directory from plot_ladder_analysis.py")
     parser.add_argument("-o", "--output", type=Path,
@@ -105,8 +110,13 @@ def main():
     try:
         if output.resolve() == args.input.resolve():
             raise ValueError("Output must differ from the input YAML")
+        ladder_dir = args.input.resolve().parent.parent.name
+        ladder_name = ladder_dir.partition("__")[2]
+        if not ladder_name.startswith("TB2S_Ladder_"):
+            raise ValueError(f"Cannot infer ladder ID from {ladder_dir!r}")
+        module_ids = read_module_ids(args.og_map_dir / f"{ladder_name}.json")
         with args.input.open(encoding="utf-8") as stream:
-            count = write_analyzer_json(yaml.safe_load(stream), args.plots_dir, output)
+            count = write_analyzer_json(yaml.safe_load(stream), args.plots_dir, output, module_ids)
     except (OSError, ValueError, TypeError, yaml.YAMLError) as error:
         parser.error(str(error))
     print(f"Wrote {count} feature comparisons to {output}")

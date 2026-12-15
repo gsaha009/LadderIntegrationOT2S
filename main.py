@@ -19,7 +19,7 @@ from argparse import Namespace
 from DataLoader import DataLoader
 from PlotterUser import PlotterUser
 #from QualityCheck import QualityCheck
-from combine_potato_yamls import combine_reports
+from combine_potato_yamls import combine_reports, read_module_ids
 from grades_to_json import write_grades_json
 from plot_ladder_analysis import plot_ladder_analysis
 from analyzer_to_json import write_analyzer_json
@@ -806,13 +806,14 @@ def main():
 
         # Then run grades_to_json.py for Jerome
         # same input
+        module_ids = read_module_ids(ladder_map)
         write_grades_json(combined_report, potato_results / 'LadderPlotsWithGrades',
-                          potato_results / 'gardes_with_plots.json')
+                          potato_results / 'gardes_with_plots.json', module_ids)
 
         analysis_plots = potato_results / 'LadderPlotsWithAnalysisOutput'
         plot_ladder_analysis(combined_report, analysis_plots, dpi=args.plotdpi)
         write_analyzer_json(combined_report, analysis_plots,
-                            potato_results / 'analyzer_with_plots.json')
+                            potato_results / 'analyzer_with_plots.json', module_ids)
 
 
 
