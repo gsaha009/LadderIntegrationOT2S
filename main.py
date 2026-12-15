@@ -790,6 +790,20 @@ def main():
     
 
 
+
+        # Then run plot_ladder_grades.py to create plots for ladder
+        # input : LadderCombined.yaml
+        # Need to specify outdir
+
+
+
+        # Then run grades_to_json.py for Jerome
+        # same input
+
+
+
+
+
         # COPY THE ANALYSIS LOG FILE TO 2SFULLTEST FOLDER FOR JEROME
 
         # Create combined yaml for each ladder
