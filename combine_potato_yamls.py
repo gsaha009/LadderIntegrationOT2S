@@ -29,8 +29,10 @@ def collect_fields(reports, path=()):
 
 
 def combine_reports(input_dir, map_path):
+    """Return reports whose every measurement list is ordered OG 0 through OG 11."""
     with map_path.open(encoding="utf-8") as stream:
         og_map = json.load(stream)
+    # Explicit numeric lookup preserves OG order regardless of JSON or filename order.
     module_ids = [og_map[f"OpticalGroup_{og}"]["ModuleId"] for og in range(12)]
     if any(
         not isinstance(module_id, str)

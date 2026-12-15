@@ -19,6 +19,11 @@ from argparse import Namespace
 from DataLoader import DataLoader
 from PlotterUser import PlotterUser
 #from QualityCheck import QualityCheck
+from combine_potato_yamls import combine_reports
+from grades_to_json import write_grades_json
+from plot_ladder_analysis import plot_ladder_analysis
+from analyzer_to_json import write_analyzer_json
+from plot_ladder_grades import plot_ladder_grades
 import read_xml
 import sparseLadderRootFile
 # from combine_potato_yamls import combine_reports
@@ -778,27 +783,37 @@ def main():
         # Copy xml files to Analyzer and Grader, but map the module IDs with the file names
 
         # NOW, its time to compare the pre-int and post-int results, if available, using POTATO
-        # potato_results = Path(out_ladder_path) / 'POTATOAnalysisResults'
-        # map_dir = args.og_map_dir or args.preint_results.parent
-        # ladder_map = map_dir / f'TB2S_Ladder_{ladid}.json'
-        # combined_report = combine_reports(
-        #     potato_results / 'CombinedYamls',
-        #     ladder_map,
-        # )
-        # with (potato_results / 'LadderCombined.yaml').open('w', encoding='utf-8') as stream:
-        #     yaml.safe_dump(combined_report, stream, sort_keys=False)
+        potato_results = Path(out_ladder_path) / 'POTATOAnalysisResults'
+        map_dir = args.og_map_dir or args.preint_results.parent
+        ladder_map = map_dir / f'TB2S_Ladder_{ladid}.json'
+        combined_report = combine_reports(
+            potato_results / 'CombinedYamls',
+            ladder_map,
+        )
+        with (potato_results / 'LadderCombined.yaml').open('w', encoding='utf-8') as stream:
+            yaml.safe_dump(combined_report, stream, sort_keys=False, default_flow_style=None)
     
 
 
 
         # Then run plot_ladder_grades.py to create plots for ladder
         # input : LadderCombined.yaml
-        # Need to specify outdir
+        plot_ladder_grades(
+            combined_report, potato_results / 'LadderPlotsWithGrades', dpi=args.plotdpi
+        )
 
 
 
         # Then run grades_to_json.py for Jerome
         # same input
+        write_grades_json(combined_report, potato_results / 'LadderPlotsWithGrades',
+                          potato_results / 'gardes_with_plots.json')
+
+        analysis_plots = potato_results / 'LadderPlotsWithAnalysisOutput'
+        plot_ladder_analysis(combined_report, analysis_plots, dpi=args.plotdpi)
+        write_analyzer_json(combined_report, analysis_plots,
+                            potato_results / 'analyzer_with_plots.json')
+
 
 
 
