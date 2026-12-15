@@ -37,7 +37,7 @@ def grade_positions(values, stage, group, feature):
         raise ValueError(f"{label} contains an unknown grade: {error.args[0]!r}") from error
 
 
-def plot_feature(pre, post, group, feature, output_dir, dpi=300):
+def plot_feature(pre, post, group, feature, output_dir, dpi=300, ladder_id=None):
     pre_y = grade_positions(pre, "PreInt", group, feature) if pre is not None else None
     post_y = grade_positions(post, "PostInt", group, feature)
 
@@ -68,7 +68,7 @@ def plot_feature(pre, post, group, feature, output_dir, dpi=300):
     ax.set_ylim(-0.5, len(GRADES) - 0.5)
     ax.set_xlabel("Module position", fontsize=14)
     ax.set_ylabel("Grade", fontsize=14)
-    ax.set_title(feature, fontsize=14, loc="right")
+    ax.set_title(ladder_id or feature, fontsize=14, loc="right")
     ax.set_xticks(list(MODULES))
     ax.set_yticks(range(len(GRADES)), GRADES)
     ax.set_axisbelow(True)
@@ -85,7 +85,7 @@ def plot_feature(pre, post, group, feature, output_dir, dpi=300):
     plt.close(fig)
 
 
-def plot_module_grades(pre_groups, post_groups, output_dir, dpi=300):
+def plot_module_grades(pre_groups, post_groups, output_dir, dpi=300, ladder_id=None):
     """Overlay all feature grades for each module in OG order."""
     labels = []
     group_boundaries = []
@@ -111,6 +111,8 @@ def plot_module_grades(pre_groups, post_groups, output_dir, dpi=300):
         layout="constrained",
     )
     hep.cms.text("Internal", loc=0, ax=axes[0])
+    if ladder_id:
+        axes[0].set_title(ladder_id, fontsize=14, loc="right")
     x = range(len(labels))
     for module, ax in zip(MODULES, axes):
         for stage, width in (("PreInt", 0.8), ("PostInt", 0.5)):
@@ -157,7 +159,7 @@ def plot_module_grades(pre_groups, post_groups, output_dir, dpi=300):
     plt.close(fig)
 
 
-def plot_ladder_grades(combined, output_dir, dpi=300):
+def plot_ladder_grades(combined, output_dir, dpi=300, ladder_id=None):
     """Plot grades from an in-memory combined ladder report."""
     if not isinstance(combined, dict):
         raise ValueError("Expected a mapping containing PreInt and PostInt reports")
@@ -173,9 +175,9 @@ def plot_ladder_grades(combined, output_dir, dpi=300):
         for feature, post in post_features.items():
             plot_feature(
                 pre_features.get(feature), post, group, feature,
-                output_dir, dpi=dpi,
+                output_dir, dpi=dpi, ladder_id=ladder_id,
             )
-    plot_module_grades(pre_groups, post_groups, output_dir, dpi=dpi)
+    plot_module_grades(pre_groups, post_groups, output_dir, dpi=dpi, ladder_id=ladder_id)
 
 
 def main():
@@ -183,12 +185,18 @@ def main():
     parser.add_argument("input", type=Path, help="Combined grades YAML file")
     parser.add_argument("-o", "--output-dir", type=Path, default=Path("LadderPlotsWithGrades"))
     parser.add_argument("--dpi", type=int, default=300, help="Plot resolution (default 300)")
+    parser.add_argument("--ladder-id", help="Ladder ID for the top-right plot label")
     args = parser.parse_args()
+    ladder_id = args.ladder_id or next(
+        (parent.name.split("__TB2S_Ladder_", 1)[1] for parent in args.input.resolve().parents
+         if "__TB2S_Ladder_" in parent.name and parent.name.startswith("Pos_")),
+        None,
+    )
 
     try:
         with args.input.open(encoding="utf-8") as file:
             combined = yaml.safe_load(file)
-        plot_ladder_grades(combined, args.output_dir, dpi=args.dpi)
+        plot_ladder_grades(combined, args.output_dir, dpi=args.dpi, ladder_id=ladder_id)
     except (OSError, yaml.YAMLError, KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
 

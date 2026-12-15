@@ -799,7 +799,7 @@ def main():
         # Then run plot_ladder_grades.py to create plots for ladder
         # input : LadderCombined.yaml
         plot_ladder_grades(
-            combined_report, potato_results / 'LadderPlotsWithGrades', dpi=args.plotdpi
+            combined_report, potato_results / 'LadderPlotsWithGrades', dpi=args.plotdpi, ladder_id=ladid
         )
 
 
@@ -811,7 +811,7 @@ def main():
                           potato_results / 'gardes_with_plots.json', module_ids)
 
         analysis_plots = potato_results / 'LadderPlotsWithAnalysisOutput'
-        plot_ladder_analysis(combined_report, analysis_plots, dpi=args.plotdpi)
+        plot_ladder_analysis(combined_report, analysis_plots, dpi=args.plotdpi, ladder_id=ladid)
         write_analyzer_json(combined_report, analysis_plots,
                             potato_results / 'analyzer_with_plots.json', module_ids)
 

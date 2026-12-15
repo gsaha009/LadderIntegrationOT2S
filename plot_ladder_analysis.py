@@ -65,7 +65,7 @@ def read_series(analysis, stage):
     return series
 
 
-def plot_feature(level, feature, measurements, output_path, dpi=300):
+def plot_feature(level, feature, measurements, output_path, dpi=300, ladder_id=None):
     # checking if there is null entries, skip plotting that variable then
     for (stage, side), values in measurements.items():
         missing_modules = [
@@ -122,7 +122,7 @@ def plot_feature(level, feature, measurements, output_path, dpi=300):
     left_ax.xaxis.label.set_size(14)
     left_ax.set_xticks(list(MODULES))
     left_ax.grid(True, color="gray", linestyle="--", linewidth=0.3, zorder=0)
-    left_ax.set_title(feature, fontsize=14, loc="right")
+    left_ax.set_title(ladder_id or feature, fontsize=14, loc="right")
 
     if is_hybrid:
         left_ax.set_ylabel(f"LEFT · {feature}", fontsize=14)
@@ -153,7 +153,7 @@ def plot_feature(level, feature, measurements, output_path, dpi=300):
     plt.close(fig)
 
 
-def plot_ladder_analysis(combined, output_dir, dpi=300):
+def plot_ladder_analysis(combined, output_dir, dpi=300, ladder_id=None):
     if not isinstance(combined, dict):
         raise ValueError("Expected a mapping containing PostInt and/or PreInt reports")
     plots = {level: {} for level in LEVELS}
@@ -168,7 +168,7 @@ def plot_ladder_analysis(combined, output_dir, dpi=300):
     for level in LEVELS:
         for (group, feature), measurements in plots[level].items():
             output_path = output_dir / level / group / f"{feature}.png"
-            plot_feature(level, feature, measurements, output_path, dpi=dpi)
+            plot_feature(level, feature, measurements, output_path, dpi=dpi, ladder_id=ladder_id)
 
 
 
@@ -184,13 +184,19 @@ def main():
         default=Path("LadderPlotsWithAnalysisOutput"),
     )
     parser.add_argument("--dpi", type=int, default=300, help="Plot resolution (default 300)")
+    parser.add_argument("--ladder-id", help="Ladder ID for the top-right plot label")
     args = parser.parse_args()
+    ladder_id = args.ladder_id or next(
+        (parent.name.split("__TB2S_Ladder_", 1)[1] for parent in args.input.resolve().parents
+         if "__TB2S_Ladder_" in parent.name and parent.name.startswith("Pos_")),
+        None,
+    )
 
     try:
         with args.input.open(encoding="utf-8") as file:
             combined = yaml.safe_load(file)
 
-        plot_ladder_analysis(combined, args.output_dir, dpi=args.dpi)
+        plot_ladder_analysis(combined, args.output_dir, dpi=args.dpi, ladder_id=ladder_id)
     except (OSError, yaml.YAMLError, KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
 
